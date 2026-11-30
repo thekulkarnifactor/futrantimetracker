@@ -136,16 +136,18 @@
         @keyframes fbot { to { transform: rotateX(0deg); } }
 
         /* shift strip: arrival on the left, leave time on the right */
-        .strip-wrap { margin: 18px 0 0; }
+        .strip-wrap { margin: 22px 0 0; }
         .strip { position: relative; height: 22px; border-radius: 4px; background: var(--board-2); box-shadow: inset 0 0 0 1px var(--board-edge); overflow: hidden; }
         .strip i { position: absolute; top: 0; bottom: 0; left: 0; width: 0; transition: left .9s cubic-bezier(.2,.7,.2,1), width .9s cubic-bezier(.2,.7,.2,1); }
         #segActive { background: var(--b-green); }
         #segBreak { background: var(--yellow); }
         #segGhost { background: repeating-linear-gradient(-45deg, var(--yellow) 0 4px, transparent 4px 9px); opacity: .7; }
         #stripTicks span { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(0,0,0,.45); }
-        #nowMark { position: absolute; top: -5px; bottom: -5px; width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--led); box-shadow: 0 0 8px var(--led); transition: left .9s cubic-bezier(.2,.7,.2,1); }
+        #nowMark { position: absolute; top: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; transition: left .9s cubic-bezier(.2,.7,.2,1); pointer-events: auto; }
+        #nowMark svg { display: block; width: 100%; height: 100%; transform: rotate(90deg); fill: #F3F0E6; stroke: #0A0A0B; stroke-width: 1.3; stroke-linejoin: round; paint-order: stroke; filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
+        .board[data-state="done"] #nowMark svg { transform: rotate(90deg) translateY(0); fill: var(--b-blue); }
         .strip-outer { position: relative; }
-        .strip-ends { display: flex; justify-content: space-between; margin-top: 8px; font-size: 13px; color: var(--b-ink-2); }
+        .strip-ends { display: flex; justify-content: space-between; margin-top: 12px; font-size: 13px; color: var(--b-ink-2); }
         .remarks-key { margin-top: 6px; font-size: 12.5px; color: var(--b-ink-2); }
         .remarks-key b { color: var(--b-ink); font-weight: 600; }
         .strip-ends b { color: var(--b-ink); font-weight: 600; }
@@ -155,7 +157,8 @@
         .sw.a { background: var(--b-green); } .sw.b { background: var(--yellow); }
         .sw.g { background: repeating-linear-gradient(-45deg, var(--yellow) 0 3px, transparent 3px 6px); }
         .sw.t { background: var(--board-2); box-shadow: inset 0 0 0 1px var(--board-edge); }
-        .sw.n { background: var(--led); width: 3px; }
+        .sw.n { background: none; width: 14px; height: 14px; }
+        .sw.n svg { width: 14px; height: 14px; transform: rotate(90deg); fill: #F3F0E6; }
 
         /* ---- punch buttons: bottom bar on phones, inside the board on desktop ---- */
         .dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: var(--board); border-top: 1px solid var(--board-edge); }
@@ -361,7 +364,7 @@
                         <div id="stripTicks"></div>
                         <i id="segActive"></i><i id="segBreak"></i><i id="segGhost"></i>
                     </div>
-                    <span id="nowMark" style="left:0"></span>
+                    <span id="nowMark" style="left:0" title="Now"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></span>
                 </div>
                 <div class="strip-ends"><span>Arrived <b id="stripStart">--:--</b></span><span>Leave <b id="stripEnd">--:--</b></span></div>
                 <ul class="key" aria-label="How to read the bar">
@@ -369,7 +372,7 @@
                     <li><i class="sw b"></i>Breaks</li>
                     <li><i class="sw g"></i>Planned break</li>
                     <li><i class="sw t"></i>Still to go</li>
-                    <li><i class="sw n"></i>Now</li>
+                    <li><i class="sw n"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></i>You are here</li>
                 </ul>
                 <p class="remarks-key"><b>On time</b> working, <b>Delayed</b> on a break so your leave time moves, <b>Boarding</b> target reached, <b>Departed</b> day ended.</p>
             </div>
