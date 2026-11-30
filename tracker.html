@@ -8,8 +8,9 @@
     <meta name="theme-color" content="#0A0A0B">
     <title>Shift Tracker</title>
     <script>
-        // Apply a saved theme before first paint so there's no flash.
-        try { var t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
+        // Dark by default. Apply the saved theme before first paint so there's no flash.
+        var t = 'dark'; try { t = localStorage.getItem('theme') || 'dark'; } catch (e) {}
+        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -41,16 +42,16 @@
         }
         @media (prefers-color-scheme: dark) {
             :root:not([data-theme="light"]) {
-                --concrete: #1B1D1F; --panel: #24272A; --panel-2: #2B2F33; --ink: #E9EAE4; --ink-2: #A3A89F; --rule: #393D41;
-                --board: #0E0F11; --board-2: #17191C; --board-edge: #34383D;
+                --concrete: #101113; --panel: #18191C; --panel-2: #212327; --ink: #ECEBE6; --ink-2: #9EA19A; --rule: #2C2E33;
+                --board: #0A0A0B; --board-2: #17191C; --board-edge: #2E3035;
                 --green: #3FB57A; --on-green: #06190F; --blue: #78A7E8; --red: #EE6B66; --on-red: #210606;
                 --t-green: #173426; --t-yellow: #3A3210; --t-blue: #182A44; --t-red: #3D1A19; --t-slate: #2E3236;
                 --focus: #78A7E8; color-scheme: dark;
             }
         }
         :root[data-theme="dark"] {
-            --concrete: #1B1D1F; --panel: #24272A; --panel-2: #2B2F33; --ink: #E9EAE4; --ink-2: #A3A89F; --rule: #393D41;
-            --board: #0E0F11; --board-2: #17191C; --board-edge: #34383D;
+            --concrete: #101113; --panel: #18191C; --panel-2: #212327; --ink: #ECEBE6; --ink-2: #9EA19A; --rule: #2C2E33;
+            --board: #0A0A0B; --board-2: #17191C; --board-edge: #2E3035;
             --green: #3FB57A; --on-green: #06190F; --blue: #78A7E8; --red: #EE6B66; --on-red: #210606;
             --t-green: #173426; --t-yellow: #3A3210; --t-blue: #182A44; --t-red: #3D1A19; --t-slate: #2E3236;
             --focus: #78A7E8; color-scheme: dark;
@@ -698,7 +699,7 @@
     function currentThemePref() { const t = document.documentElement.dataset.theme; return t === 'light' || t === 'dark' ? t : 'auto'; }
     function setTheme(next) {
         if (next === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = next;
-        try { next === 'auto' ? localStorage.removeItem('theme') : localStorage.setItem('theme', next); } catch {}
+        try { localStorage.setItem('theme', next); } catch {}
         syncThemeSeg();
     }
     function syncThemeSeg() { document.querySelectorAll('[data-theme-opt]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeOpt === currentThemePref()))); }
