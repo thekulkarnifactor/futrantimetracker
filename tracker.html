@@ -2,474 +2,280 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Shift Tracker">
-    <meta name="theme-color" content="#050505">
+    <meta name="theme-color" content="#141619">
     <title>Shift Tracker</title>
     <script>
         // Apply a saved theme before first paint so there's no flash.
-        document.documentElement.dataset.theme = 'dark'; try { var t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
+        try { var t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..700&display=swap" rel="stylesheet">
     <style>
         /* ------------------------------------------------------------------
-           Design notes
-           One screen, no tabs: today, planner, week and history sit side by
-           side on a desktop and stack in that order on a phone. Settings and
-           time corrections live in a slide-over drawer since they're rare.
-           Palette is navy and slate with three status hues that never change
-           meaning: green = active, amber = break, blue = completed or target.
+           Design notes: "departure board"
+           The page answers one question: when can I leave? That answer sits
+           on a dark platform board in amber LED dot-matrix, the way station
+           boards show departures. Everything else is quiet concrete-grey
+           panels. Status colours borrow from railway signals and never
+           change meaning: green = active, signage yellow = break,
+           route blue = day ended, red = stop / problem.
+           Motion budget: the board lights up column by column when its
+           text changes, and punch buttons spark when pressed. Nothing else
+           moves on its own.
         ------------------------------------------------------------------- */
         :root {
-            --bg: #F3F5F8;
-            --surface: #FFFFFF;
-            --soft: #EEF2F7;
-            --ink: #0F1B2D;
-            --ink-2: #566376;
-            --line: #E1E6ED;
-            --blue: #2F5D9B;   --on-blue: #FFFFFF;
-            --green: #17805A;  --on-green: #FFFFFF;
-            --amber: #C27A00;
-            --amber-btn: #F2B544; --on-amber: #1B1300;
-            --red: #C8374A;    --on-red: #FFFFFF;
-            --slate: #6B7788;
-            --t-green: #E3F4EC; --t-amber: #FBF0D9; --t-blue: #E6EEF9; --t-red: #FBE6E9; --t-slate: #E9EDF3;
-            --shadow: 0 1px 2px rgba(15, 27, 45, .06), 0 6px 20px rgba(15, 27, 45, .05);
+            --concrete: #D9DBD4; --panel: #EEEFEA; --panel-2: #E3E5DE; --ink: #16191B; --ink-2: #575D57; --rule: #C4C7BF;
+            --board: #141619; --board-2: #1D2024; --board-edge: #2E3236; --b-ink: #ECE8DC; --b-ink-2: #9A968B;
+            --led: #FFB21A; --led-off: #2B2822;
+            --green: #1E7F4F; --on-green: #FFFFFF; --b-green: #43C083;
+            --yellow: #F2C200; --on-yellow: #16191B;
+            --blue: #1F5FAF; --b-blue: #7FAEEB;
+            --red: #C62E2E; --on-red: #FFFFFF;
+            --t-green: #D2E7D9; --t-yellow: #F5E6A3; --t-blue: #D4E0F1; --t-red: #F3D3D1; --t-slate: #DCDED8;
+            --focus: #1F5FAF;
+            color-scheme: light;
         }
         @media (prefers-color-scheme: dark) {
             :root:not([data-theme="light"]) {
-                --bg: #0B1220; --surface: #131D31; --soft: #1A263D; --ink: #E8EDF5; --ink-2: #93A1B5; --line: #243350;
-                --blue: #7FAEF5; --on-blue: #06142B; --green: #3DC98A; --on-green: #05261A; --amber: #F0B54A;
-                --amber-btn: #F0B54A; --on-amber: #1B1300; --red: #F08090; --on-red: #2B0710; --slate: #8C99AC;
-                --t-green: #10302A; --t-amber: #392E12; --t-blue: #172A48; --t-red: #3A1B24; --t-slate: #1D283D;
-                --shadow: 0 1px 2px rgba(0,0,0,.4), 0 6px 20px rgba(0,0,0,.25);
+                --concrete: #1B1D1F; --panel: #24272A; --panel-2: #2B2F33; --ink: #E9EAE4; --ink-2: #A3A89F; --rule: #393D41;
+                --board: #0E0F11; --board-2: #17191C; --board-edge: #34383D;
+                --green: #3FB57A; --on-green: #06190F; --blue: #78A7E8; --red: #EE6B66; --on-red: #210606;
+                --t-green: #173426; --t-yellow: #3A3210; --t-blue: #182A44; --t-red: #3D1A19; --t-slate: #2E3236;
+                --focus: #78A7E8; color-scheme: dark;
             }
         }
         :root[data-theme="dark"] {
-            --bg: #0B1220; --surface: #131D31; --soft: #1A263D; --ink: #E8EDF5; --ink-2: #93A1B5; --line: #243350;
-            --blue: #7FAEF5; --on-blue: #06142B; --green: #3DC98A; --on-green: #05261A; --amber: #F0B54A;
-            --amber-btn: #F0B54A; --on-amber: #1B1300; --red: #F08090; --on-red: #2B0710; --slate: #8C99AC;
-            --t-green: #10302A; --t-amber: #392E12; --t-blue: #172A48; --t-red: #3A1B24; --t-slate: #1D283D;
-            --shadow: 0 1px 2px rgba(0,0,0,.4), 0 6px 20px rgba(0,0,0,.25);
+            --concrete: #1B1D1F; --panel: #24272A; --panel-2: #2B2F33; --ink: #E9EAE4; --ink-2: #A3A89F; --rule: #393D41;
+            --board: #0E0F11; --board-2: #17191C; --board-edge: #34383D;
+            --green: #3FB57A; --on-green: #06190F; --blue: #78A7E8; --red: #EE6B66; --on-red: #210606;
+            --t-green: #173426; --t-yellow: #3A3210; --t-blue: #182A44; --t-red: #3D1A19; --t-slate: #2E3236;
+            --focus: #78A7E8; color-scheme: dark;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
         html { -webkit-text-size-adjust: 100%; }
         body {
-            font-family: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-            font-size: 15px; line-height: 1.45;
-            background: var(--bg); color: var(--ink);
+            font-family: 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
+            font-size: 15px; line-height: 1.5; font-stretch: 100%;
+            background: var(--concrete); color: var(--ink);
             min-height: 100vh;
-            padding-bottom: calc(96px + env(safe-area-inset-bottom));
+            padding-bottom: calc(92px + env(safe-area-inset-bottom));
             font-variant-numeric: tabular-nums;
         }
         .hidden { display: none !important; }
         button { font-family: inherit; }
-        :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+        :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
-        .shell { max-width: 1280px; margin: 0 auto; padding: 0 16px; }
+        .shell { max-width: 1240px; margin: 0 auto; padding: 0 16px; }
 
         /* ---- top bar ---- */
-        .bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 0; }
+        .bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 0 12px; }
         .who { display: flex; align-items: center; gap: 12px; min-width: 0; }
-        .mark { flex: none; width: 38px; height: 38px; border-radius: 10px; background: var(--ink); color: var(--bg); display: grid; place-items: center; font-weight: 600; font-size: 17px; }
+        .mark { flex: none; width: 40px; height: 40px; border-radius: 8px; background: var(--board); color: var(--led); display: grid; place-items: center; font-weight: 700; font-size: 18px; font-stretch: 75%; }
         .who-name { font-weight: 600; font-size: 15px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .who-role { font-size: 13px; color: var(--ink-2); line-height: 1.2; }
-        .bar-actions { display: flex; gap: 8px; flex: none; }
-        .pill { min-height: 38px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-weight: 500; font-size: 14px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; transition: background .15s, border-color .15s; }
-        .pill:hover { border-color: var(--slate); }
-        .pill.solid { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+        .bar-actions { display: flex; gap: 6px; flex: none; }
+        .pill { min-height: 38px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--rule); background: transparent; color: var(--ink); font-weight: 500; font-size: 14px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; transition: background .15s, border-color .15s; }
+        .pill:hover { background: var(--panel); border-color: var(--ink-2); }
+        .pill.solid { background: var(--ink); color: var(--concrete); border-color: var(--ink); }
         @media (max-width: 480px) { .who > div:last-child { display: none; } .pill { padding: 0 11px; } }
 
-        .blocked { display: none; margin: 4px 0 8px; padding: 12px 14px; border-radius: 10px; background: var(--t-red); border: 1px solid var(--red); font-size: 14px; }
+        .blocked { display: none; margin: 0 0 12px; padding: 12px 14px; border-radius: 8px; background: var(--t-red); border-left: 4px solid var(--red); font-size: 14px; }
 
-        /* ---- grid ---- */
-        .layout { display: grid; gap: 14px; }
-        .right { display: grid; gap: 14px; align-content: start; min-width: 0; }
-        .wk-hist { display: grid; gap: 14px; }
-        @media (min-width: 900px) {
-            body { padding-bottom: 32px; }
-            .layout { grid-template-columns: 340px minmax(0, 1fr); gap: 16px; align-items: stretch; }
-            .hero { position: sticky; top: 12px; align-self: start; }
+        /* ================= the board ================= */
+        .board {
+            --st: var(--b-ink-2);
+            position: relative; color: var(--b-ink);
+            background: var(--board);
+            border-radius: 14px; padding: 18px 20px 20px;
+            box-shadow: inset 0 0 0 1px var(--board-edge), inset 0 0 0 6px var(--board), inset 0 0 0 7px var(--board-edge);
         }
-        @media (min-width: 1180px) { .wk-hist { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; } .right { gap: 16px; } }
+        .board[data-state="active"] { --st: var(--b-green); }
+        .board[data-state="break"]  { --st: var(--yellow); }
+        .board[data-state="done"]   { --st: var(--b-blue); }
+        .board-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 0 4px; }
+        .board-date { font-weight: 600; font-size: 17px; font-stretch: 85%; line-height: 1.25; }
+        .goal { font-size: 13px; color: var(--b-ink-2); }
+        .lamp { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 30px; padding: 0 12px 0 10px; border-radius: 6px; background: var(--board-2); box-shadow: inset 0 0 0 1px var(--board-edge); font-weight: 600; font-size: 14px; }
+        .lamp::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--st); box-shadow: 0 0 8px var(--st); transition: background .4s, box-shadow .4s; }
+        .board[data-state="ns"] .lamp::before { box-shadow: none; }
 
-        .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; box-shadow: var(--shadow); min-width: 0; }
-        .card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
-        h2 { font-weight: 600; font-size: 16px; line-height: 1.2; }
-        h3 { font-weight: 600; font-size: 15px; margin: 22px 0 8px; }
+        .readout-btn { display: block; width: 100%; margin: 18px 0 4px; padding: 14px 4px 10px; background: transparent; border: 0; border-radius: 8px; color: inherit; text-align: left; cursor: pointer; }
+        .readout-btn:hover .cap-hint { opacity: 1; }
+        .cap { display: flex; align-items: baseline; gap: 10px; font-size: 15px; font-weight: 500; color: var(--b-ink-2); }
+        .cap-hint { font-size: 12.5px; opacity: .0; transition: opacity .2s; }
+        @media (hover: none) { .cap-hint { opacity: .8; } }
+        .ledline { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 6px 18px; margin-top: 10px; }
+        .led { display: inline-block; line-height: 0; }
+        .led svg { display: block; height: var(--led-h, 40px); width: auto; max-width: 100%; }
+        .led circle { fill: var(--led-off); transition: fill .14s ease-out; }
+        .led circle.on { fill: var(--led); }
+        #timeBanner { --led-h: clamp(62px, 13vw, 124px); }
+        #timeSuffix { --led-h: clamp(26px, 4.6vw, 44px); }
+        .countdown { flex-basis: 100%; margin-top: 4px; font-size: clamp(17px, 2.2vw, 22px); font-weight: 600; font-stretch: 85%; color: var(--st); }
+
+        /* shift strip: arrival on the left, leave time on the right */
+        .strip-wrap { margin: 16px 4px 0; }
+        .strip { position: relative; height: 22px; border-radius: 4px; background: var(--board-2); box-shadow: inset 0 0 0 1px var(--board-edge); overflow: hidden; }
+        .strip i { position: absolute; top: 0; bottom: 0; left: 0; width: 0; transition: left .9s cubic-bezier(.2,.7,.2,1), width .9s cubic-bezier(.2,.7,.2,1); }
+        #segActive { background: var(--b-green); }
+        #segBreak { background: var(--yellow); }
+        #segGhost { background: repeating-linear-gradient(-45deg, var(--yellow) 0 4px, transparent 4px 9px); opacity: .7; }
+        #stripTicks span { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(0,0,0,.45); }
+        #nowMark { position: absolute; top: -5px; bottom: -5px; width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--led); box-shadow: 0 0 8px var(--led); transition: left .9s cubic-bezier(.2,.7,.2,1); }
+        .strip-outer { position: relative; }
+        .strip-ends { display: flex; justify-content: space-between; margin-top: 8px; font-size: 13px; color: var(--b-ink-2); }
+        .strip-ends b { color: var(--b-ink); font-weight: 600; }
+        .key { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 10px; font-size: 12.5px; color: var(--b-ink-2); }
+        .key li { display: inline-flex; align-items: center; gap: 6px; }
+        .key .sw { width: 12px; height: 8px; border-radius: 2px; }
+        .sw.a { background: var(--b-green); } .sw.b { background: var(--yellow); }
+        .sw.g { background: repeating-linear-gradient(-45deg, var(--yellow) 0 3px, transparent 3px 6px); }
+        .sw.t { background: var(--board-2); box-shadow: inset 0 0 0 1px var(--board-edge); }
+        .sw.n { background: var(--led); width: 3px; }
+
+        /* ---- punch buttons: bottom bar on phones, inside the board on desktop ---- */
+        .dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: var(--board); border-top: 1px solid var(--board-edge); }
+        .dock button { position: relative; min-height: 52px; padding: 6px 4px; border: 0; border-radius: 8px; font-weight: 600; font-size: 14px; line-height: 1.15; cursor: pointer; transition: transform .12s, background .2s, color .2s; }
+        #btnIn, #btnBack { background: var(--b-green); color: #06190F; }
+        #btnBreak { background: var(--yellow); color: var(--on-yellow); }
+        #btnLogoff { background: transparent; color: #FF8A84; box-shadow: inset 0 0 0 1.5px #FF8A84; }
+        .dock button:active:not(:disabled) { transform: scale(.96); }
+        .dock button:disabled { background: var(--board-2) !important; color: #5E5B55 !important; box-shadow: inset 0 0 0 1px var(--board-edge) !important; cursor: not-allowed; }
+        .dock button.next { box-shadow: 0 0 0 2px var(--board), 0 0 0 4px var(--led); }
+        @media (min-width: 900px) {
+            body { padding-bottom: 40px; }
+            .dock { position: static; margin-top: 20px; padding: 0; background: transparent; border: 0; grid-template-columns: repeat(4, minmax(0, 170px)); }
+            .dock button { min-height: 46px; font-size: 15px; }
+        }
+
+        /* click spark on punch buttons */
+        .spark { position: fixed; width: 0; height: 0; pointer-events: none; z-index: 70; }
+        .spark i { position: absolute; left: -1px; top: -6px; width: 2px; height: 12px; border-radius: 1px; background: var(--led); transform: rotate(var(--a)) translateY(-10px); animation: spark .45s ease-out forwards; }
+        @keyframes spark { to { transform: rotate(var(--a)) translateY(-30px) scaleY(.3); opacity: 0; } }
+
+        /* ================= panels below the board ================= */
+        .below { display: grid; gap: 14px; margin-top: 14px; }
+        .col { display: grid; gap: 14px; align-content: start; min-width: 0; }
+        @media (min-width: 900px) { .below { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-top: 16px; } .col { gap: 16px; } }
+
+        .panel { background: var(--panel); border-radius: 10px; padding: 18px; min-width: 0; }
+        .panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+        h2 { font-weight: 650; font-size: 19px; font-stretch: 80%; line-height: 1.2; letter-spacing: .005em; }
+        h3 { font-weight: 650; font-size: 16px; font-stretch: 85%; margin: 22px 0 6px; }
         h3:first-child { margin-top: 0; }
         .sub { font-size: 13px; color: var(--ink-2); }
 
-        /* ---- hero: status accent, constant data colors ---- */
-        .hero { --st: var(--slate); --st-t: var(--t-slate); padding: 0; overflow: visible; border-top: 4px solid var(--st); transition: border-color .4s; }
-        .hero[data-state="active"] { --st: var(--green); --st-t: var(--t-green); }
-        .hero[data-state="break"]  { --st: var(--amber); --st-t: var(--t-amber); }
-        .hero[data-state="done"]   { --st: var(--blue);  --st-t: var(--t-blue); }
-        .hero-in { padding: 14px 16px 16px; }
-        .hero-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-        .hero-date { font-weight: 600; font-size: 16px; }
-        .goal { font-size: 13px; color: var(--ink-2); }
-        .badge { flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 28px; padding: 0 12px; border-radius: 99px; font-weight: 600; font-size: 13px; background: var(--st-t); color: var(--ink); transition: background .4s; }
-        .badge::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--st); }
-        .hero[data-state="active"] .badge::before { animation: blink 1.8s ease-in-out infinite; }
-        @keyframes blink { 50% { opacity: .3; } }
-
-        .dial { position: relative; width: min(100%, 270px); aspect-ratio: 1; margin: 18px auto 6px; container-type: inline-size; }
-        .dial svg { width: 100%; height: 100%; display: block; overflow: visible; }
-        .dial .face { fill: none; stroke: var(--line); stroke-width: 14; }
-        .dial .seg { fill: none; stroke-width: 14; stroke-linecap: butt; stroke-dasharray: 0 805; transition: stroke-dasharray 1s cubic-bezier(.2,.7,.2,1), stroke-dashoffset 1s cubic-bezier(.2,.7,.2,1); }
-        .dial .seg.a { stroke: var(--green); }
-        .dial .seg.b { stroke: var(--amber-btn); }
-        .dial .seg.g { stroke: var(--amber-btn); opacity: .4; }
-        .dial .tick { stroke: var(--ink-2); stroke-width: 2; opacity: .55; }
-        .dial .tick.start { stroke-width: 4; opacity: 1; stroke: var(--ink); }
-        #nowHand { transform-origin: 160px 160px; transition: transform 1s cubic-bezier(.2,.7,.2,1); }
-        #nowHand .core { fill: var(--ink); stroke: var(--surface); stroke-width: 3.5; }
-        .dial-center { position: absolute; inset: 14%; border-radius: 50%; border: 0; background: transparent; color: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0; }
-        .dial-center:hover .dial-cap::after { opacity: 1; }
-        .dial-cap { font-size: 13px; font-size: max(12px, 4.6cqw); color: var(--ink-2); font-weight: 500; }
-        .dial-time { display: flex; align-items: baseline; justify-content: center; gap: 4px; line-height: 1; margin: 2px 0 6px; }
-        #timeBanner { font-weight: 600; font-size: 44px; font-size: 19cqw; letter-spacing: -0.02em; }
-        .suffix { font-weight: 500; font-size: 15px; font-size: 5.6cqw; color: var(--ink-2); }
-        .countdown { font-size: 13px; font-size: max(12.5px, 4.5cqw); font-weight: 600; color: var(--st); }
-        :root[data-theme="dark"] .hero[data-state="break"] .countdown { color: var(--amber); }
-        .hint { text-align: center; font-size: 12px; color: var(--ink-2); }
-
-        .prog { margin: 14px 0 0; }
-        .prog-top { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink-2); margin-bottom: 6px; }
-        .prog-top b { color: var(--ink); font-weight: 600; }
-        .prog-bar { height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; }
-        .prog-bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--green); transition: width 1s cubic-bezier(.2,.7,.2,1); }
-
-        .legend { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; margin-top: 12px; font-size: 12px; color: var(--ink-2); }
-        .legend li { display: inline-flex; align-items: center; gap: 6px; }
-        .sw { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
-        .sw.a { background: var(--green); } .sw.b { background: var(--amber-btn); } .sw.t { background: var(--line); }
-
-        /* ---- dock: bottom bar on phones, inline on desktop ---- */
-        .dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--line); box-shadow: 0 -6px 20px rgba(15,27,45,.08); }
-        .dock button { min-height: 52px; padding: 6px 4px; border: 0; border-radius: 10px; font-weight: 600; font-size: 14px; line-height: 1.1; cursor: pointer; transition: transform .12s, opacity .2s; }
-        #btnIn, #btnBack { background: var(--green); color: var(--on-green); }
-        #btnBreak { background: var(--amber-btn); color: var(--on-amber); }
-        #btnLogoff { background: var(--red); color: var(--on-red); }
-        .dock button:active:not(:disabled) { transform: scale(.96); }
-        .dock button:disabled { background: var(--soft) !important; color: var(--ink-2) !important; opacity: .6; cursor: not-allowed; }
-        .dock button.next { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--blue); }
-        @media (min-width: 900px) {
-            .dock { position: static; margin-top: 16px; padding: 0; background: transparent; border: 0; box-shadow: none; grid-template-columns: 1fr 1fr; }
-            .dock button { min-height: 46px; font-size: 14.5px; }
-        }
-
-        /* ---- times grid ---- */
         .sync { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--ink-2); }
-        .sync::before { content: ''; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--slate); }
+        .sync::before { content: ''; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--ink-2); }
         .sync[data-state="ok"]::before { background: var(--green); }
-        .sync[data-state="busy"]::before { background: var(--amber-btn); }
+        .sync[data-state="busy"]::before, .sync[data-state="warn"]::before { background: var(--yellow); }
         .sync[data-state="bad"]::before { background: var(--red); }
-        .sync[data-state="warn"]::before { background: var(--amber-btn); }
-        .swipes { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; }
-        .swipes .lbl { color: var(--ink-2); margin-right: 2px; }
-        .sw-pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-variant-numeric: tabular-nums; font-weight: 500; }
-        .sw-pill.in  { background: var(--t-green); color: var(--green); }
-        .sw-pill.out { background: var(--t-amber); color: var(--amber); }
-        .sw-pill.miss { background: var(--t-red); color: var(--red); border: 1px dashed currentColor; }
-        :root[data-theme="dark"] .sw-pill.in  { background: color-mix(in srgb, var(--green) 18%, transparent); }
-        :root[data-theme="dark"] .sw-pill.out { background: color-mix(in srgb, var(--amber) 18%, transparent); }
-        :root[data-theme="dark"] .sw-pill.miss { background: color-mix(in srgb, var(--red) 14%, transparent); }
-        .swipe-note { margin-top: 8px; font-size: 12.5px; color: var(--ink-2); }
-        .swipe-note strong { color: var(--red); font-weight: 600; }
-        .field-preview { font-size: 12.5px; min-height: 18px; margin-top: 4px; color: var(--ink-2); }
-        .field-preview.ok { color: var(--green); } .field-preview.bad { color: var(--red); }
 
-        .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
-        .stats.three, .stats.four { grid-template-columns: repeat(2, 1fr); }
-        .stats.four .stat dd { font-size: 19px; white-space: nowrap; }
+        .stats { display: grid; grid-template-columns: repeat(2, 1fr); }
+        .stat { padding: 10px 12px 10px 0; border-top: 1px solid var(--rule); min-width: 0; }
         @media (min-width: 560px) { .stats.three { grid-template-columns: repeat(3, 1fr); } .stats.four { grid-template-columns: repeat(4, 1fr); } }
-        .stat { background: var(--surface); padding: 10px 12px; min-width: 0; }
-        .stat dt { font-size: 12.5px; color: var(--ink-2); display: flex; align-items: center; gap: 6px; }
-        .stat dd { font-weight: 600; font-size: 22px; line-height: 1.2; }
+        .stat dt { font-size: 13px; color: var(--ink-2); display: flex; align-items: center; gap: 6px; }
+        .stat dd { font-weight: 600; font-size: 22px; font-stretch: 85%; line-height: 1.25; white-space: nowrap; }
+        .stats.four .stat dd { font-size: 20px; }
         .stat dd.pos { color: var(--green); } .stat dd.neg { color: var(--red); }
-        .stat .k { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
-        .k.g { background: var(--green); } .k.a { background: var(--amber-btn); } .k.b { background: var(--blue); }
+        .k { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+        .k.g { background: var(--green); } .k.a { background: var(--yellow); } .k.b { background: var(--blue); }
+
+        .swipes { margin-top: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; }
+        .swipes .lbl { color: var(--ink-2); margin-right: 4px; }
+        .sw-pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 5px; font-weight: 500; }
+        .sw-pill.in  { background: var(--t-green); color: var(--ink); }
+        .sw-pill.out { background: var(--t-yellow); color: var(--ink); }
+        .sw-pill.miss { background: var(--t-red); color: var(--red); border: 1px dashed currentColor; }
+        .swipe-note { margin-top: 10px; font-size: 13px; color: var(--ink-2); max-width: 68ch; }
+        .swipe-note strong { color: var(--red); font-weight: 600; }
 
         /* planner */
-        .planner-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
         .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-        .chip { min-height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-weight: 500; font-size: 14px; cursor: pointer; transition: background .15s, border-color .15s; }
-        .chip:hover { border-color: var(--slate); }
-        .chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-        .planner-out { font-size: 14px; flex: 1 1 200px; min-height: 22px; }
-        .planner-out strong { font-weight: 600; font-size: 17px; }
+        .chip { min-height: 38px; padding: 0 14px; border-radius: 6px; border: 1px solid var(--rule); background: transparent; color: var(--ink); font-weight: 500; font-size: 14px; cursor: pointer; transition: background .15s, border-color .15s; }
+        .chip:hover { border-color: var(--ink-2); }
+        .chip[aria-pressed="true"] { background: var(--yellow); color: var(--on-yellow); border-color: var(--yellow); }
+        .planner-out { margin-top: 12px; font-size: 14.5px; min-height: 24px; }
+        .planner-out strong { font-weight: 650; font-size: 18px; font-stretch: 85%; }
 
         /* week chart */
-        .wk-plot { position: relative; height: 112px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; align-items: end; border-bottom: 1px solid var(--ink-2); }
+        .wk-plot { position: relative; height: 120px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; align-items: end; border-bottom: 1px solid var(--ink-2); }
         .wk-target { position: absolute; left: 0; right: 0; bottom: 80%; border-top: 1.5px dashed var(--ink-2); pointer-events: none; }
-        .wk-target span { position: absolute; right: 0; bottom: 2px; font-size: 11.5px; color: var(--ink-2); background: var(--surface); padding-left: 4px; }
-        .wk-bar { height: 100%; display: flex; align-items: flex-end; border: 0; background: transparent; cursor: pointer; padding: 0; border-radius: 4px; }
-        .wk-bar .fill { display: block; width: 100%; min-height: 3px; border-radius: 3px 3px 0 0; background: var(--blue); transition: height .8s cubic-bezier(.2,.7,.2,1), opacity .15s; }
+        .wk-target span { position: absolute; right: 0; bottom: 3px; font-size: 12px; color: var(--ink-2); background: var(--panel); padding-left: 4px; }
+        .wk-bar { position: relative; height: 100%; display: flex; align-items: flex-end; border: 0; background: transparent; cursor: pointer; padding: 0; border-radius: 4px 4px 0 0; }
+        .wk-bar .fill { display: block; width: 100%; min-height: 3px; border-radius: 3px 3px 0 0; background: var(--blue); transition: height .8s cubic-bezier(.2,.7,.2,1); transition-delay: var(--dly, 0ms); }
         .wk-bar.met .fill { background: var(--green); }
-        .wk-bar.none .fill { background: var(--line); }
-        .wk-bar:hover .fill { opacity: .8; }
-        .wk-bar[aria-pressed="true"] { background: var(--soft); }
-        .wk-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-top: 6px; font-size: 12px; color: var(--ink-2); text-align: center; }
-        .wk-days .today { color: var(--ink); font-weight: 600; }
-        .readout { margin: 12px 0; padding: 9px 12px; border-radius: 8px; background: var(--soft); font-size: 13.5px; min-height: 40px; }
+        .wk-bar.none .fill { background: var(--rule); }
+        .wk-bar[aria-pressed="true"] .fill { box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--ink); }
+        .wk-bar::after { content: attr(data-val); position: absolute; left: 50%; bottom: calc(var(--bh, 0%) + 8px); transform: translateX(-50%); padding: 3px 8px; border-radius: 5px; background: var(--ink); color: var(--panel); font-size: 12px; font-weight: 600; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s; z-index: 3; }
+        .wk-bar:hover::after, .wk-bar:focus-visible::after { opacity: 1; }
+        .wk-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-top: 6px; font-size: 12.5px; color: var(--ink-2); text-align: center; }
+        .wk-days .today { color: var(--ink); font-weight: 650; }
+        .readout { margin: 12px 0 14px; padding: 9px 12px; border-radius: 6px; background: var(--panel-2); font-size: 13.5px; min-height: 40px; }
         .readout b { font-weight: 600; margin-right: 6px; }
         .readout span { color: var(--ink-2); }
 
+        /* history, laid out like a timetable */
         table.history { width: 100%; border-collapse: collapse; font-size: 14px; }
-        table.history th { text-align: left; font-weight: 500; font-size: 12.5px; color: var(--ink-2); padding: 0 8px 8px 0; border-bottom: 1px solid var(--line); }
-        table.history td { padding: 8px 8px 8px 0; border-bottom: 1px solid var(--line); }
-        table.history tr:last-child td { border-bottom: 0; }
+        table.history th { text-align: left; font-weight: 500; font-size: 13px; color: var(--ink-2); padding: 0 8px 8px 0; }
+        table.history td { padding: 9px 8px 9px 0; border-top: 1px solid var(--rule); }
         table.history td.n { font-weight: 600; }
         table.history td.empty { color: var(--ink-2); }
-        .st { display: inline-block; padding: 1px 9px; border-radius: 99px; font-size: 12px; font-weight: 600; background: var(--t-slate); }
-        .st.COMPLETED { background: var(--t-blue); } .st.ON_BREAK { background: var(--t-amber); } .st.ACTIVE { background: var(--t-green); }
+        table.history tr.is-today td { font-weight: 600; }
+        .st { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; }
+        .st::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--ink-2); }
+        .st.COMPLETED::before { background: var(--blue); } .st.ON_BREAK::before { background: var(--yellow); } .st.ACTIVE::before { background: var(--green); }
 
-        /* ---- drawer ---- */
-        dialog#settingsDrawer { position: fixed; top: 0; right: 0; bottom: 0; left: auto; margin: 0; height: 100dvh; max-height: none; width: min(480px, 100%); max-width: 100%; border: 0; border-left: 1px solid var(--line); background: var(--bg); color: var(--ink); padding: 0; overflow-y: auto; box-shadow: -12px 0 40px rgba(15,27,45,.25); }
-        dialog#settingsDrawer[open] { animation: slide .25s ease-out; }
-        dialog#settingsDrawer::backdrop { background: rgba(10, 18, 32, .5); }
-        @keyframes slide { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
-        .drawer-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; background: var(--bg); border-bottom: 1px solid var(--line); }
-        .drawer-head h2 { font-size: 18px; }
-        .drawer-body { padding: 14px 16px 32px; display: grid; gap: 14px; }
+        /* ---- settings drawer ---- */
+        dialog#settingsDrawer { position: fixed; top: 0; right: 0; bottom: 0; left: auto; margin: 0; height: 100dvh; max-height: none; width: min(460px, 100%); max-width: 100%; border: 0; background: var(--concrete); color: var(--ink); padding: 0; overflow-y: auto; box-shadow: -16px 0 40px rgba(0,0,0,.25); }
+        dialog#settingsDrawer[open] { animation: slide .22s ease-out; }
+        dialog#settingsDrawer::backdrop { background: rgba(10, 12, 14, .5); }
+        @keyframes slide { from { transform: translateX(32px); opacity: 0; } }
+        .drawer-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; background: var(--concrete); border-bottom: 1px solid var(--rule); }
+        .drawer-head h2 { font-size: 21px; }
+        .drawer-body { padding: 14px 16px 32px; display: grid; gap: 12px; }
 
         .field { display: block; margin-bottom: 14px; }
         .field-label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 2px; }
         .field-hint { display: block; font-size: 13px; color: var(--ink-2); margin-bottom: 6px; }
+        .field-preview { display: block; font-size: 13px; min-height: 18px; margin-top: 4px; color: var(--ink-2); }
+        .field-preview.ok { color: var(--green); } .field-preview.bad { color: var(--red); }
         .fields-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-        input[type="time"], input[type="number"], input[type="text"], input[type="password"] { width: 100%; min-height: 46px; padding: 9px 12px; font: 500 16px 'IBM Plex Sans', sans-serif; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); }
-        input:focus-visible { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue) 30%, transparent); }
-        .btn { min-height: 46px; padding: 0 20px; border: 0; border-radius: 8px; background: var(--blue); color: var(--on-blue); font-weight: 600; font-size: 15px; cursor: pointer; transition: opacity .2s, transform .12s; }
+        input[type="time"], input[type="number"], input[type="text"], input[type="password"] { width: 100%; min-height: 46px; padding: 9px 12px; font: 500 16px 'Archivo', system-ui, sans-serif; border: 1px solid var(--rule); border-radius: 6px; background: var(--concrete); color: var(--ink); }
+        input:focus-visible { outline: none; border-color: var(--focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 30%, transparent); }
+        .btn { min-height: 46px; padding: 0 20px; border: 0; border-radius: 6px; background: var(--ink); color: var(--concrete); font-weight: 600; font-size: 15px; cursor: pointer; transition: opacity .2s, transform .12s; }
         .btn:active:not(:disabled) { transform: scale(.98); }
         .btn:disabled { opacity: .4; cursor: not-allowed; }
-        .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
-        .btn.ghost:hover { border-color: var(--slate); }
+        .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--rule); }
+        .btn.ghost:hover { border-color: var(--ink-2); }
         .btn.danger { background: transparent; color: var(--red); border: 1px solid var(--red); }
         .btn.full { width: 100%; }
         .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
         .btn-row .btn { flex: 1; }
         .note { font-size: 14px; color: var(--ink-2); margin-bottom: 12px; }
         .note strong { color: var(--green); font-weight: 600; }
+        .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 8px; background: var(--panel-2); }
+        .seg button { min-height: 38px; border: 0; border-radius: 6px; background: transparent; color: var(--ink); font-weight: 500; font-size: 14px; cursor: pointer; }
+        .seg button[aria-pressed="true"] { background: var(--panel); box-shadow: 0 0 0 1px var(--rule); font-weight: 600; }
 
-        #toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translate(-50%, 12px); opacity: 0; z-index: 60; max-width: calc(100% - 32px); padding: 10px 18px; border-radius: 8px; background: var(--ink); color: var(--bg); font-weight: 500; font-size: 14px; pointer-events: none; transition: opacity .2s, transform .2s; }
+        #toast { position: fixed; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom)); transform: translate(-50%, 12px); opacity: 0; z-index: 60; max-width: calc(100% - 32px); padding: 10px 18px; border-radius: 6px; background: var(--board); color: var(--b-ink); box-shadow: inset 0 0 0 1px var(--board-edge); font-weight: 500; font-size: 14px; pointer-events: none; transition: opacity .2s, transform .2s; }
         #toast.show { opacity: 1; transform: translate(-50%, 0); }
         @media (min-width: 900px) { #toast { bottom: 24px; } }
 
-
-        /* =================== MOTION LAYER =================== */
-        @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
-        @keyframes fadein { from { opacity: 0; } }
-        @keyframes swap { from { opacity: 0; transform: translateY(8px); } }
-        @keyframes pulseDot { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--st, var(--green)) 55%, transparent); } 100% { box-shadow: 0 0 0 9px transparent; } }
-        @keyframes shimmer { to { background-position: -200% 0; } }
-        @keyframes tickin { from { opacity: 0; transform: scale(.4); } }
-        @keyframes breathe { 0%, 100% { transform: scale(.92); opacity: .5; } 50% { transform: scale(1.05); opacity: 1; } }
-        @keyframes ringout { from { transform: scale(1); opacity: .75; } to { transform: scale(1.5); opacity: 0; } }
-        @keyframes sheen { from { transform: translateX(-120%); } to { transform: translateX(320%); } }
-        @keyframes ripple { to { transform: scale(1); opacity: 0; } }
-        @keyframes chipPop { 0% { transform: scale(.9); } 55% { transform: scale(1.08); } 100% { transform: scale(1); } }
-        @keyframes rowin { from { opacity: 0; transform: translateX(-12px); } }
-        @keyframes statflash { from { background: color-mix(in srgb, var(--blue) 18%, var(--surface)); } }
-        @keyframes reveal { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
-        @keyframes nudge { 0%, 100% { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--blue), 0 0 0 5px transparent; } 60% { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--blue), 0 0 0 14px transparent; } }
-        @keyframes tprog { from { transform: scaleX(1); } to { transform: scaleX(0); } }
-        @keyframes spin { to { transform: rotate(360deg); } }
-        @keyframes confetti { 0% { transform: translate(0, 0) rotate(0) scale(.6); opacity: 1; } 70% { opacity: 1; } 100% { transform: translate(var(--dx), calc(var(--dy) + 46px)) rotate(var(--r)); opacity: 0; } }
-        @keyframes shock { from { transform: scale(1); opacity: .8; } to { transform: scale(1.5); opacity: 0; } }
-
-        .rise { opacity: 0; }
-        body.ready .rise { opacity: 1; animation: rise .65s cubic-bezier(.2, .7, .2, 1) backwards; animation-delay: calc(var(--i, 0) * 85ms); }
-        @media (max-width: 899px) { body.ready .hero.rise { animation-name: fadein; } }
-        .swap { animation: swap .4s ease-out; }
-        body.is-loading .sk { color: transparent !important; background: linear-gradient(90deg, var(--soft) 25%, var(--line) 50%, var(--soft) 75%); background-size: 200% 100%; animation: shimmer 1.2s linear infinite; border-radius: 6px; }
-        .stat.upd { animation: statflash 1s ease-out; }
-        .stat { transition: background .2s; } .stat:hover { background: var(--soft); }
-
-        /* dial */
-        .dial { isolation: isolate; }
-        .dial::before { content: ''; position: absolute; inset: 9%; border-radius: 50%; z-index: -1; background: radial-gradient(circle, color-mix(in srgb, var(--st) 24%, transparent) 38%, transparent 72%); opacity: 0; transition: opacity .6s; pointer-events: none; }
-        .hero[data-state="active"] .dial::before { opacity: 1; animation: breathe 4.2s ease-in-out infinite; }
-        .dial::after { content: ''; position: absolute; inset: 7%; border-radius: 50%; border: 2px solid var(--st); opacity: 0; pointer-events: none; }
-        .dial.pulse::after { animation: ringout 1s ease-out; }
-        body.ready .dial .tick { transform-box: fill-box; transform-origin: center; animation: tickin .5s cubic-bezier(.3, 1.4, .5, 1) backwards; animation-delay: calc(var(--t, 0) * 60ms + 350ms); }
-        #nowHand .core { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--ink) 60%, transparent)); }
-        .hero[data-state="active"] #nowHand .core { animation: coreGlow 2s ease-in-out infinite; }
-        @keyframes coreGlow { 0%, 100% { filter: drop-shadow(0 0 2px color-mix(in srgb, var(--green) 40%, transparent)); } 50% { filter: drop-shadow(0 0 9px var(--green)); } }
-        .dial-center { transition: transform .25s; } .dial-center:hover { transform: scale(1.04); }
-        .hero[data-state="active"] .badge::before { animation: pulseDot 1.8s ease-out infinite; }
-        .badge { transition: background .4s, color .4s; }
-        .hero { transition: border-color .5s; }
-
-        /* progress bar sheen */
-        .prog-bar i { position: relative; overflow: hidden; }
-        .prog-bar i::after { content: ''; position: absolute; top: 0; bottom: 0; width: 35%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.45), transparent); animation: sheen 2.6s ease-in-out infinite; }
-
-        /* buttons */
-        .dock button, .chip, .pill, .btn { position: relative; overflow: hidden; }
-        .dock button { transition: transform .15s, opacity .2s, box-shadow .25s; }
-        .dock button:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(0,0,0,.2); }
-        .dock button::after, .btn:not(.ghost):not(.danger)::after { content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.4), transparent); transform: skewX(-20deg); transition: left .7s; pointer-events: none; }
-        .dock button:hover:not(:disabled)::after, .btn:hover:not(:disabled)::after { left: 130%; }
-        .dock button.next:not(:disabled) { animation: nudge 2s ease-in-out infinite; }
-        .pill { transition: background .2s, border-color .2s, transform .15s; } .pill:hover { transform: translateY(-1px); } .pill:active { transform: scale(.97); }
-        .chip { transition: background .2s, border-color .2s, transform .15s, color .2s; } .chip:hover { transform: translateY(-1px); } .chip:active { transform: scale(.95); }
-        .chip[aria-pressed="true"] { animation: chipPop .35s ease-out; }
-        .ripple { position: absolute; border-radius: 50%; background: rgba(255,255,255,.45); transform: scale(0); animation: ripple .6s ease-out forwards; pointer-events: none; }
-        .chip .ripple, .pill .ripple, .btn.ghost .ripple { background: color-mix(in srgb, var(--blue) 28%, transparent); }
-
-        /* week chart + history */
-        .wk-bar { position: relative; }
-        .wk-bar .fill { transition: height .9s cubic-bezier(.2, .7, .2, 1), opacity .15s, filter .2s; transition-delay: var(--dly, 0ms), 0s, 0s; }
-        .wk-bar:hover .fill { opacity: 1; filter: brightness(1.15); }
-        .wk-bar::after { content: attr(data-val); position: absolute; left: 50%; bottom: calc(var(--bh, 0%) + 8px); transform: translate(-50%, 6px); padding: 3px 8px; border-radius: 6px; background: var(--ink); color: var(--bg); font-size: 12px; font-weight: 600; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .2s, transform .25s cubic-bezier(.3, 1.4, .5, 1); z-index: 3; }
-        .wk-bar:hover::after, .wk-bar:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
-        .wk-target { animation: reveal 1s .6s cubic-bezier(.2, .7, .2, 1) backwards; }
-        table.history tbody tr { animation: rowin .5s cubic-bezier(.2, .7, .2, 1) backwards; animation-delay: calc(var(--r, 0) * 60ms + 300ms); transition: background .2s; }
-        table.history tbody tr:hover { background: var(--soft); }
-        .sync[data-state="busy"]::before { animation: pulseDot 1.8s ease-out infinite; }
-
-        /* toast and drawer */
-        #toast { overflow: hidden; }
-        #toast::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--blue); transform-origin: left; transform: scaleX(0); }
-        #toast.show::after { animation: tprog 2.6s linear; }
-        dialog[open] .drawer-body > .card { animation: rise .45s cubic-bezier(.2, .7, .2, 1) backwards; }
-        dialog[open] .drawer-body > .card:nth-child(2) { animation-delay: .07s; } dialog[open] .drawer-body > .card:nth-child(3) { animation-delay: .14s; }
-        dialog[open] .drawer-body > .card:nth-child(4) { animation-delay: .21s; } dialog[open] .drawer-body > .card:nth-child(5) { animation-delay: .28s; }
-        dialog#settingsDrawer::backdrop { animation: fadein .3s; }
-
-        /* ---- level 2: lively ---- */
-        body::before, body::after { content: ''; position: fixed; z-index: -1; width: 46vmax; height: 46vmax; border-radius: 50%; filter: blur(90px); opacity: .22; pointer-events: none; }
-        body::before { background: var(--blue); left: -12vmax; top: -16vmax; animation: driftA 22s ease-in-out infinite alternate; }
-        body::after { background: var(--green); right: -14vmax; bottom: -18vmax; animation: driftB 26s ease-in-out infinite alternate; }
-        @keyframes driftA { to { transform: translate(24vmax, 14vmax) scale(1.2); } }
-        @keyframes driftB { to { transform: translate(-22vmax, -12vmax) scale(1.15); } }
-        main .card:not(.hero) { position: relative; }
-        @media (max-width: 899px) { .hero { position: relative; } }
-        main .card::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .3s; background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--blue) 13%, transparent), transparent 70%); }
-        main .card:hover::before { opacity: 1; }
-        @property --ang { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
-        @keyframes spinang { to { --ang: 360deg; } }
-        .hero::after { content: ''; position: absolute; inset: -1px; border-radius: 15px; padding: 2px; pointer-events: none; background: conic-gradient(from var(--ang), transparent 0 62%, var(--st) 100%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask-composite: exclude; animation: spinang 5s linear infinite; opacity: .95; }
-        .hero[data-state="ns"]::after { opacity: .25; animation-play-state: paused; }
-        #orbit { transform-origin: 160px 160px; animation: spin 60s linear infinite; }
-        #orbit circle { fill: var(--st); filter: drop-shadow(0 0 4px var(--st)); }
-        .hero[data-state="ns"] #orbit, .hero[data-state="done"] #orbit { animation-play-state: paused; opacity: .35; }
-        .confetti { position: absolute; left: 50%; top: 50%; width: 7px; height: 11px; margin: -5px; border-radius: 2px; pointer-events: none; z-index: 5; animation: confetti 1.2s cubic-bezier(.1, .7, .3, 1) forwards; }
-        .dial.burst .burst-ring { opacity: 1; }
-        .burst-ring { position: absolute; inset: 0; border-radius: 50%; border: 3px solid var(--green); opacity: 0; pointer-events: none; }
-        .dial.burst .burst-ring { animation: shock .9s ease-out forwards; }
-        @media (min-width: 900px) and (hover: hover) {
-            main .card { transition: transform .5s cubic-bezier(.2, .7, .2, 1), border-color .5s; }
-            main .card.tilting { transform: perspective(1100px) rotateX(var(--rx)) rotateY(var(--ry)); transition: transform .12s linear, border-color .5s; }
-        }
-
-        /* ---- level 3: showpiece ---- */
-        body::before { width: auto; height: auto; inset: 0; border-radius: 0; filter: none; opacity: 1; left: 0; top: 0; background:
-            radial-gradient(38% 38% at 18% 22%, color-mix(in srgb, var(--blue) 26%, transparent), transparent 70%),
-            radial-gradient(34% 34% at 82% 28%, color-mix(in srgb, var(--green) 20%, transparent), transparent 70%),
-            radial-gradient(40% 40% at 62% 92%, color-mix(in srgb, var(--amber-btn) 15%, transparent), transparent 70%);
-            background-size: 140% 140%; animation: aurora 26s ease-in-out infinite alternate; }
-        @keyframes aurora { from { background-position: 0% 0%; } to { background-position: 100% 100%; } }
-        body::after { opacity: .12; }
-        .shell::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 44px 44px; opacity: .35; -webkit-mask: radial-gradient(70% 60% at 50% 40%, #000, transparent 85%); mask: radial-gradient(70% 60% at 50% 40%, #000, transparent 85%); }
-        @media (min-width: 900px) {
-            @keyframes rise3 { from { opacity: 0; transform: translateY(26px) scale(.96); filter: blur(8px); } }
-            body.ready .rise { animation-name: rise3; animation-duration: .8s; }
-        }
-        .od { display: inline-block; height: 1em; line-height: 1; overflow: hidden; vertical-align: top; }
-        .od-s { display: flex; flex-direction: column; transition: transform .9s cubic-bezier(.2, .8, .2, 1); }
-        .od-s i { display: block; font-style: normal; height: 1em; line-height: 1; }
-        .od-c { display: inline-block; line-height: 1; }
-        #timeBanner { display: inline-flex; align-items: flex-start; }
-        #secHand { transform-origin: 160px 160px; animation: spin 60s linear infinite; opacity: 0; transition: opacity .5s; }
-        #secHand line { stroke: var(--st); stroke-width: 2; stroke-linecap: round; }
-        .hero[data-state="active"] #secHand, .hero[data-state="break"] #secHand { opacity: .7; }
-        .mark { position: relative; }
-        .mark::before { content: ''; position: absolute; inset: -4px; border-radius: 13px; background: conic-gradient(from var(--ang), transparent 0 60%, var(--green) 100%); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px)); mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px)); animation: spinang 4s linear infinite; }
-        .dock button { --bx: 0px; --by: 0px; transform: translate(var(--bx), var(--by)); }
-        .dock button:hover:not(:disabled) { transform: translate(var(--bx), calc(var(--by) - 2px)); }
-        .dock button:active:not(:disabled) { transform: translate(var(--bx), var(--by)) scale(.95); }
-        .hero-date { background: linear-gradient(90deg, var(--ink), color-mix(in srgb, var(--ink) 50%, var(--st)), var(--ink)); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer 6s linear infinite; }
-        .stat dd { transition: color .3s; }
-        .stat:hover dd { color: var(--st-ink, var(--blue)); }
-        .legend li { transition: transform .2s; } .legend li:hover { transform: translateY(-2px); }
-
-        /* =================== PALETTE: jet black / royal amethyst / electric cyan =================== */
-        :root, :root[data-theme="light"], :root[data-theme="dark"] {
-            --jet: #050505; --amethyst: #3B0A6B; --cyan: #00E5FF;
-            --bg: #050505; --surface: #0C0814; --soft: #160B28; --ink: #F3EEFB; --ink-2: #A99DC4; --line: #2B1553;
-            --blue: #B28CFF; --on-blue: #14042B;
-            --green: #00E5FF; --on-green: #001418;
-            --amber: #FFB020; --amber-btn: #FFB020; --on-amber: #1B1300;
-            --red: #FF5C8A; --on-red: #2B0714; --slate: #8F82B0;
-            --t-green: #052A31; --t-amber: #33260D; --t-blue: #2A1255; --t-red: #3A0F22; --t-slate: #1A1030;
-            --shadow: 0 1px 0 rgba(255,255,255,.03) inset, 0 10px 34px rgba(0,0,0,.55);
-        }
-        body { background: #050505; }
-        .card { background: linear-gradient(180deg, #0F0919 0%, #0A0612 100%); border-color: #2B1553; }
-        .hero { background: radial-gradient(120% 70% at 0% 0%, rgba(59,10,107,.75) 0%, rgba(59,10,107,.18) 48%, transparent 75%), linear-gradient(180deg, #0F0919, #0A0612); }
-        .mark { background: var(--amethyst); color: var(--cyan); box-shadow: 0 0 0 1px rgba(0,229,255,.55), 0 0 18px rgba(0,229,255,.25); }
-        .pill { background: #0F0919; border-color: #2B1553; } .pill:hover { border-color: var(--cyan); }
-        .pill.solid { background: var(--amethyst); color: var(--cyan); border-color: rgba(0,229,255,.6); }
-        .chip[aria-pressed="true"] { background: var(--amethyst); color: var(--cyan); border-color: var(--cyan); }
-        .chip:hover { border-color: var(--cyan); }
-        .btn { background: var(--amethyst); color: var(--cyan); border: 1px solid rgba(0,229,255,.55); }
-        .btn.ghost { background: transparent; color: var(--ink); border-color: #2B1553; } .btn.danger { background: transparent; color: var(--red); border-color: var(--red); }
-        #btnIn, #btnBack { background: var(--cyan); color: #001418; box-shadow: 0 0 22px rgba(0,229,255,.28); }
-        #btnBreak { background: var(--amber-btn); }
-        #btnLogoff { background: var(--red); }
-        .dock button:disabled { background: #140C24 !important; color: #6C5F8A !important; box-shadow: none; }
-        .dock button.next { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--cyan); }
-        #timeBanner { text-shadow: 0 0 28px rgba(0,229,255,.35); }
-        .dial .seg.a { filter: drop-shadow(0 0 6px rgba(0,229,255,.55)); }
-        .dial .face { stroke: #1B0F36; }
-        .prog-bar { background: #1B0F36; }
-        .prog-bar i { background: linear-gradient(90deg, #7B3FE4, var(--cyan)); }
-        .wk-bar .fill { background: #8E5CF0; } .wk-bar.met .fill { background: var(--cyan); box-shadow: 0 0 14px rgba(0,229,255,.35); }
-        .wk-bar[aria-pressed="true"] { background: #160B28; }
-        .stats { background: #2B1553; border-color: #2B1553; } .stat { background: #0C0814; }
-        .stat dd.pos { color: var(--cyan); }
-        .readout { background: #140B25; }
-        .badge { color: var(--ink); }
-        .hero[data-state="active"] .badge { box-shadow: 0 0 0 1px rgba(0,229,255,.35); }
-        .hero[data-state="done"] .countdown { color: var(--blue); }
-        :root[data-theme="dark"] .hero[data-state="break"] .countdown { color: var(--amber); }
-        dialog#settingsDrawer { background: #070309; border-left-color: #2B1553; }
-        .drawer-head { background: #070309; border-bottom-color: #2B1553; }
-        input[type="time"], input[type="number"], input[type="text"], input[type="password"] { background: #0C0814; border-color: #2B1553; }
-        input:focus-visible { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(0,229,255,.25); }
-        :focus-visible { outline-color: var(--cyan); }
-        #toast { background: var(--amethyst); color: #fff; border: 1px solid rgba(0,229,255,.5); } #toast::after { background: var(--cyan); }
-        table.history td, table.history th { border-bottom-color: #231245; }
-        .st.COMPLETED { color: #D2BBFF; } .st.ACTIVE { color: var(--cyan); } .st.ON_BREAK { color: #FFC95C; }
-        .stat .k.b, .sw.t { } .sw.t { background: #231245; }
-
-        body::before { background: var(--amethyst); opacity: .42; } body::after { background: var(--cyan); opacity: .1; }
-        main .card::before { background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), rgba(0,229,255,.10), transparent 70%); }
-
-        body::before { opacity: 1; background:
-            radial-gradient(38% 38% at 14% 20%, rgba(59,10,107,.75), transparent 70%),
-            radial-gradient(32% 32% at 86% 26%, rgba(0,229,255,.14), transparent 70%),
-            radial-gradient(42% 42% at 60% 95%, rgba(59,10,107,.6), transparent 70%);
-            background-size: 140% 140%; animation: aurora 26s ease-in-out infinite alternate; }
-        body::after { opacity: .08; }
-        .shell::before { background-image: linear-gradient(rgba(0,229,255,.10) 1px, transparent 1px), linear-gradient(90deg, rgba(0,229,255,.10) 1px, transparent 1px); opacity: .5; }
-        .mark::before { background: conic-gradient(from var(--ang), transparent 0 60%, var(--cyan) 100%); }
-        .hero-date { background: linear-gradient(90deg, #fff, var(--cyan), #fff); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer 6s linear infinite; }
+        .demo-flag { display: none; margin: 0 0 10px; font-size: 13px; color: var(--ink-2); }
+        body.demo .demo-flag { display: block; }
 
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { animation: none !important; transition: none !important; }
-            .rise { opacity: 1; }
         }
     </style>
 </head>
-<body class="is-loading">
+<body>
 <div class="shell">
 
     <header class="bar">
@@ -487,100 +293,94 @@
         </div>
     </header>
 
-    <div id="blockedBanner" class="blocked">Your account is deactivated. Ask your administrator to turn it back on.</div>
+    <p class="demo-flag">Demo mode with sample data. Nothing you do here is saved.</p>
+    <div id="blockedBanner" class="blocked">Your account is turned off. Ask your administrator to turn it back on.</div>
 
-    <main class="layout">
+    <main>
+        <!-- ============ the board: today's answer ============ -->
+        <section class="board" id="hero" data-state="ns" aria-label="Today">
+            <div class="board-head">
+                <div>
+                    <div class="board-date" id="todayLabel">Today</div>
+                    <div class="goal" id="targetLabel">7 hours active target</div>
+                </div>
+                <div id="statusBadge" class="lamp">Loading…</div>
+            </div>
 
-        <!-- ============ left: today's clock + actions ============ -->
-        <section class="card hero" id="hero" data-state="ns" aria-label="Today">
-            <div class="hero-in">
-                <div class="hero-head">
-                    <div>
-                        <div class="hero-date" id="todayLabel">Today</div>
-                        <div class="goal" id="targetLabel">7 hours active target</div>
+            <button class="readout-btn" id="dialToggle" type="button" aria-label="Switch between leave time, time left and percent of target">
+                <span class="cap"><span id="dialCap">Leave at</span><span class="cap-hint">Tap to switch view</span></span>
+                <span class="ledline">
+                    <span class="led big" id="timeBanner" role="img" aria-label="--:--"></span>
+                    <span class="led" id="timeSuffix" role="img" aria-label=""></span>
+                    <span id="countdownText" class="countdown">Loading…</span>
+                </span>
+            </button>
+
+            <div class="strip-wrap">
+                <div class="strip-outer">
+                    <div class="strip" id="strip" role="img" aria-label="Today's shift so far">
+                        <div id="stripTicks"></div>
+                        <i id="segActive"></i><i id="segBreak"></i><i id="segGhost"></i>
                     </div>
-                    <div id="statusBadge" class="badge">Loading…</div>
+                    <span id="nowMark" style="left:0"></span>
                 </div>
-
-                <div class="dial" id="dial">
-                    <svg viewBox="0 0 320 320" aria-hidden="true">
-                        <circle class="face" cx="160" cy="160" r="118"/>
-                        <g id="dialTicks"></g>
-                        <circle class="seg g" id="segGhost"  cx="160" cy="160" r="118" transform="rotate(-90 160 160)"/>
-                        <circle class="seg b" id="segBreak"  cx="160" cy="160" r="118" transform="rotate(-90 160 160)"/>
-                        <circle class="seg a" id="segActive" cx="160" cy="160" r="118" transform="rotate(-90 160 160)"/>
-                        <g id="nowHand"><circle class="core" cx="160" cy="42" r="9"/></g>
-                        <g id="orbit"><circle cx="160" cy="3" r="3.5"/></g>
-                        <g id="secHand"><line x1="160" y1="50" x2="160" y2="12"/></g>
-                    </svg>
-                    <button class="dial-center" id="dialToggle" type="button" aria-label="Switch dial view between leave time, time left and percent of target">
-                        <span class="dial-cap" id="dialCap">Leave at</span>
-                        <span class="dial-time"><span id="timeBanner">--:--</span><span id="timeSuffix" class="suffix"></span></span>
-                        <span id="countdownText" class="countdown">Loading…</span>
-                    </button>
-                </div>
-                <p class="hint">Click the dial to switch views</p>
-
-                <div class="prog">
-                    <div class="prog-top"><span>Progress to target</span><span id="progText"><b>0h 0m</b> of 7h</span></div>
-                    <div class="prog-bar"><i id="progFill"></i></div>
-                </div>
-
-                <ul class="legend" aria-label="How to read the dial">
+                <div class="strip-ends"><span>Arrived <b id="stripStart">--:--</b></span><span>Leave <b id="stripEnd">--:--</b></span></div>
+                <ul class="key" aria-label="How to read the bar">
                     <li><i class="sw a"></i>Active</li>
                     <li><i class="sw b"></i>Breaks</li>
+                    <li><i class="sw g"></i>Planned break</li>
                     <li><i class="sw t"></i>Still to go</li>
+                    <li><i class="sw n"></i>Now</li>
                 </ul>
-
-                <nav class="dock" aria-label="Shift actions">
-                    <button id="btnIn" onclick="punchIn()">Start day</button>
-                    <button id="btnBreak" onclick="goBreak()">Start break</button>
-                    <button id="btnBack" onclick="returnBreak()">End break</button>
-                    <button id="btnLogoff" onclick="logOff()">End day</button>
-                </nav>
             </div>
+
+            <nav class="dock" aria-label="Shift actions">
+                <button id="btnIn" onclick="punchIn()">Start day</button>
+                <button id="btnBreak" onclick="goBreak()">Start break</button>
+                <button id="btnBack" onclick="returnBreak()">End break</button>
+                <button id="btnLogoff" onclick="logOff()">End day</button>
+            </nav>
         </section>
 
-        <!-- ============ right: everything else, all at once ============ -->
-        <div class="right">
+        <!-- ============ the details ============ -->
+        <div class="below">
+            <div class="col">
+                <section class="panel" aria-labelledby="hTimes">
+                    <div class="panel-head">
+                        <h2 id="hTimes">Today's times</h2>
+                        <span id="syncStatus" class="sync" data-state="busy">Checking cloud connection…</span>
+                    </div>
+                    <dl class="stats three">
+                        <div class="stat"><dt>Arrived</dt><dd id="lblFirstIn">--:--</dd></div>
+                        <div class="stat"><dt><i class="k g"></i>Active</dt><dd id="lblActiveHrs">0h 0m</dd></div>
+                        <div class="stat"><dt><i class="k a"></i>Breaks</dt><dd id="lblBreakTime">0 min</dd></div>
+                        <div class="stat"><dt>Last in</dt><dd id="lblLastIn">--:--</dd></div>
+                        <div class="stat"><dt>Last out</dt><dd id="lblLastOut">--:--</dd></div>
+                        <div class="stat"><dt>Standard shift ends</dt><dd id="lblStandardDeparture">--:--</dd></div>
+                    </dl>
+                    <div class="swipes" id="swipeTrail" aria-live="polite" hidden></div>
+                    <p class="swipe-note" id="swipeNote" hidden></p>
+                </section>
 
-            <section class="card" aria-labelledby="hTimes">
-                <div class="card-head">
-                    <h2 id="hTimes">Today's times</h2>
-                    <span id="syncStatus" class="sync" data-state="busy">Checking cloud connection…</span>
-                </div>
-                <dl class="stats three">
-                    <div class="stat"><dt>Arrived</dt><dd id="lblFirstIn">--:--</dd></div>
-                    <div class="stat"><dt><i class="k g"></i>Active</dt><dd id="lblActiveHrs">0h 0m</dd></div>
-                    <div class="stat"><dt><i class="k a"></i>Breaks</dt><dd id="lblBreakTime">0 min</dd></div>
-                    <div class="stat"><dt>Last in</dt><dd id="lblLastIn">--:--</dd></div>
-                    <div class="stat"><dt>Last out</dt><dd id="lblLastOut">--:--</dd></div>
-                    <div class="stat"><dt>Standard shift ends</dt><dd id="lblStandardDeparture">--:--</dd></div>
-                </dl>
-                <div class="swipes" id="swipeTrail" aria-live="polite" hidden></div>
-                <p class="swipe-note" id="swipeNote" hidden></p>
-            </section>
-
-            <section class="card" aria-labelledby="hPlan">
-                <div class="card-head">
-                    <h2 id="hPlan">Planning a break?</h2>
-                    <span class="sub">Previews your leave time. Nothing is saved.</span>
-                </div>
-                <div class="planner-row">
+                <section class="panel" aria-labelledby="hPlan">
+                    <div class="panel-head">
+                        <h2 id="hPlan">Planning a break?</h2>
+                        <span class="sub">Shows your new leave time. Nothing is saved.</span>
+                    </div>
                     <div class="chips" id="chips" role="group" aria-label="Break length">
-                        <button class="chip" type="button" data-min="10"  aria-pressed="false">10 min</button>
-                        <button class="chip" type="button" data-min="15"  aria-pressed="false">15 min</button>
-                        <button class="chip" type="button" data-min="30"  aria-pressed="false">30 min</button>
-                        <button class="chip" type="button" data-min="45"  aria-pressed="false">45 min</button>
-                        <button class="chip" type="button" data-min="60"  aria-pressed="false">1 hour</button>
+                        <button class="chip" type="button" data-min="10" aria-pressed="false">10 min</button>
+                        <button class="chip" type="button" data-min="15" aria-pressed="false">15 min</button>
+                        <button class="chip" type="button" data-min="30" aria-pressed="false">30 min</button>
+                        <button class="chip" type="button" data-min="45" aria-pressed="false">45 min</button>
+                        <button class="chip" type="button" data-min="60" aria-pressed="false">1 hour</button>
                     </div>
                     <p class="planner-out" id="plannerResult" aria-live="polite">Start your day to plan a break.</p>
-                </div>
-            </section>
+                </section>
+            </div>
 
-            <div class="wk-hist">
-                <section class="card" aria-labelledby="hWeek">
-                    <div class="card-head">
+            <div class="col">
+                <section class="panel" aria-labelledby="hWeek">
+                    <div class="panel-head">
                         <h2 id="hWeek">This week</h2>
                         <span class="sub" id="weekSummarySubtitle">Loading…</span>
                     </div>
@@ -595,10 +395,8 @@
                     </dl>
                 </section>
 
-                <section class="card" aria-labelledby="hHist">
-                    <div class="card-head">
-                        <h2 id="hHist">Last 7 days</h2>
-                    </div>
+                <section class="panel" aria-labelledby="hHist">
+                    <div class="panel-head"><h2 id="hHist">Last 7 days</h2></div>
                     <table class="history">
                         <thead><tr><th>Date</th><th>Status</th><th>Active</th><th>Breaks</th></tr></thead>
                         <tbody id="historyBody"><tr><td colspan="4" class="empty">Loading…</td></tr></tbody>
@@ -616,7 +414,7 @@
         <button class="pill" type="button" onclick="closeSettings()">Close</button>
     </div>
     <div class="drawer-body">
-        <section class="card">
+        <section class="panel">
             <h3>Fix today's times</h3>
             <p class="note">Copy three values from the greytHR attendance page. Saving them pauses auto-sync for the rest of today.</p>
             <div class="fields-row">
@@ -638,12 +436,12 @@
                 <span class="field-preview" id="activePreview"></span>
             </label>
             <button class="btn full" onclick="applyCorrection()">Save times</button>
-            <h3 style="margin-top:22px;">Back to auto-sync</h3>
+            <h3>Back to auto-sync</h3>
             <p class="note">Hand today's times back to greytHR so they update on their own again.</p>
             <button id="btnResetSync" class="btn ghost full" onclick="clearOverride()">Switch back to auto-sync</button>
         </section>
 
-        <section class="card">
+        <section class="panel">
             <h3>Targets</h3>
             <label class="field">
                 <span class="field-label">Active hours target</span>
@@ -658,16 +456,25 @@
             <button class="btn full" onclick="saveTargets()">Save targets</button>
         </section>
 
-        <section class="card">
+        <section class="panel">
+            <h3>Appearance</h3>
+            <div class="seg" id="themeSeg" role="group" aria-label="Theme">
+                <button type="button" data-theme-opt="auto">Match device</button>
+                <button type="button" data-theme-opt="light">Light</button>
+                <button type="button" data-theme-opt="dark">Dark</button>
+            </div>
+        </section>
+
+        <section class="panel">
             <h3>Leave-time alerts</h3>
             <p class="note" id="notifyStatus">Checking…</p>
             <div class="btn-row">
                 <button class="btn ghost" id="btnEnableNotify" onclick="enableNotifications()">Turn on alerts</button>
-                <button class="btn danger" id="btnDisableNotify" onclick="disableNotifications()">Turn off</button>
+                <button class="btn danger" id="btnDisableNotify" onclick="disableNotifications()">Turn off alerts</button>
             </div>
         </section>
 
-        <section class="card">
+        <section class="panel">
             <h3>greytHR auto-sync</h3>
             <p class="note" id="greythrStatus">Checking…</p>
             <div id="greythrForm">
@@ -691,8 +498,6 @@
                 <button class="btn danger" onclick="removeGreythrCreds()">Remove login</button>
             </div>
         </section>
-
-        <button id="btnTheme" hidden></button>
     </div>
 </dialog>
 
@@ -702,108 +507,89 @@
 <script>
     const SUPABASE_URL = "https://ouqeqgmgwcdesezpitlo.supabase.co";
     const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im91cWVxZ21nd2NkZXNlenBpdGxvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA0MDk5NjAsImV4cCI6MjA5NTk4NTk2MH0.x-GI2NFVVKuw3_BBjVvFTWdk7MhBce1okeWdxTflgV4";
-    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
+    // ?demo shows the page with sample data and never touches Supabase.
+    const DEMO = new URLSearchParams(location.search).has('demo');
+    const sb = (!DEMO && typeof supabase !== 'undefined') ? supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
     const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const LEVEL = 3;
-    let wasReached = null, lastHero = null, lastMin = null, weekSig = '';
 
-    function swapText(el, text) {
-        if (LEVEL >= 3 && el.id === 'timeBanner') return odo(el, text);
-        if (el.textContent === text) return;
-        el.textContent = text;
-        if (REDUCED) return;
-        el.classList.remove('swap'); void el.offsetWidth; el.classList.add('swap');
+    // ------------------------------------------------------------------
+    // LED dot-matrix (5x7). Lights up column by column when text changes.
+    // ------------------------------------------------------------------
+    const GLYPHS = {
+        '0': ['01110','10001','10011','10101','11001','10001','01110'],
+        '1': ['00100','01100','00100','00100','00100','00100','01110'],
+        '2': ['01110','10001','00001','00010','00100','01000','11111'],
+        '3': ['11111','00010','00100','00010','00001','10001','01110'],
+        '4': ['00010','00110','01010','10010','11111','00010','00010'],
+        '5': ['11111','10000','11110','00001','00001','10001','01110'],
+        '6': ['00110','01000','10000','11110','10001','10001','01110'],
+        '7': ['11111','00001','00010','00100','01000','01000','01000'],
+        '8': ['01110','10001','10001','01110','10001','10001','01110'],
+        '9': ['01110','10001','10001','01111','00001','00010','01100'],
+        ':': ['0','0','1','0','1','0','0'],
+        '-': ['00000','00000','00000','11111','00000','00000','00000'],
+        '%': ['11000','11001','00010','00100','01000','10011','00011'],
+        'A': ['01110','10001','10001','11111','10001','10001','10001'],
+        'P': ['11110','10001','10001','11110','10000','10000','10000'],
+        'M': ['10001','11011','10101','10101','10001','10001','10001'],
+        'H': ['10001','10001','10001','11111','10001','10001','10001'],
+        'L': ['10000','10000','10000','10000','10000','10000','11111'],
+        'E': ['11111','10000','10000','11110','10000','10000','11111'],
+        'F': ['11111','10000','10000','11110','10000','10000','10000'],
+        'T': ['11111','00100','00100','00100','00100','00100','00100'],
+        ' ': ['000','000','000','000','000','000','000']
+    };
+    function ledRender(host, text) {
+        text = String(text ?? '').toUpperCase();
+        if (host._t === text) return;
+        host.setAttribute('aria-label', text);
+        if (!text) { host.innerHTML = ''; host._t = text; host._grid = null; return; }
+        const prev = host._grid;
+        const cols = [];
+        [...text].forEach((ch, i) => {
+            const g = GLYPHS[ch] || GLYPHS[' '];
+            for (let c = 0; c < g[0].length; c++) cols.push(g.map(r => r[c] === '1'));
+            if (i < text.length - 1) cols.push(Array(7).fill(false));
+        });
+        const P = 10, R = 3.7;
+        let s = `<svg viewBox="0 0 ${cols.length * P} ${7 * P}" aria-hidden="true">`;
+        cols.forEach((col, ci) => col.forEach((on, ri) => {
+            const was = prev && prev[ci] ? prev[ci][ri] : false;
+            const lit = REDUCED ? on : was;
+            s += `<circle cx="${ci * P + P / 2}" cy="${ri * P + P / 2}" r="${R}"${lit ? ' class="on"' : ''} data-on="${on ? 1 : 0}" style="transition-delay:${ci * 10}ms"/>`;
+        }));
+        host.innerHTML = s + '</svg>';
+        host._grid = cols; host._t = text;
+        if (!REDUCED) requestAnimationFrame(() => requestAnimationFrame(() =>
+            host.querySelectorAll('circle').forEach(c => c.classList.toggle('on', c.dataset.on === '1'))));
     }
-    // digits that roll like an odometer (level 3)
-    function odo(el, text) {
-        if (el.dataset.value === text) return;
-        el.dataset.value = text; el.setAttribute('aria-label', text);
-        if (REDUCED) { el.textContent = text; return; }
-        const struct = text.replace(/\d/g, '#');
-        if (el._struct !== struct) {
-            el.innerHTML = [...text].map(c => /\d/.test(c) ? `<span class="od"><span class="od-s">${[0,1,2,3,4,5,6,7,8,9].map(d => `<i>${d}</i>`).join('')}</span></span>` : `<span class="od-c">${c === '-' ? '&#8209;' : c}</span>`).join('');
-            el._struct = struct; void el.offsetWidth;
-        }
-        const strips = el.querySelectorAll('.od-s'); let k = 0;
-        [...text].forEach(c => { if (/\d/.test(c)) strips[k++].style.transform = `translateY(${-parseInt(c, 10) * 10}%)`; });
-    }
+
+    // ------------------------------------------------------------------
+    // Small motion helpers
+    // ------------------------------------------------------------------
+    function swapText(el, text) { if (el.textContent !== text) el.textContent = text; }
     const fmtH = m => { m = Math.max(0, Math.round(m)); return `${Math.floor(m / 60)}h ${m % 60}m`; };
     const fmtB = m => { m = Math.round(m); return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m} min`; };
     function countTo(el, target, fmt) {
         const to = Math.max(0, target), from = el._cur ?? 0;
         if (REDUCED || Math.abs(to - from) < 0.5) { cancelAnimationFrame(el._raf); el._cur = to; if (el.textContent !== fmt(to)) el.textContent = fmt(to); return; }
-        const st = el.closest('.stat');
-        if (st) { st.classList.remove('upd'); void st.offsetWidth; st.classList.add('upd'); }
         cancelAnimationFrame(el._raf);
-        const t0 = performance.now(), dur = 800;
+        const t0 = performance.now(), dur = 700;
         (function step(t) {
             const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
             el._cur = from + (to - from) * e; el.textContent = fmt(el._cur);
             if (p < 1) el._raf = requestAnimationFrame(step); else { el._cur = to; el.textContent = fmt(to); }
         })(t0);
     }
-    function ringPulse() {
-        if (REDUCED) return;
-        const d = $('dial'); d.classList.remove('pulse'); void d.offsetWidth; d.classList.add('pulse');
-    }
-    function celebrate() {
-        if (REDUCED || LEVEL < 2) return;
-        const host = $('dial');
-        const cols = ['var(--green)', 'var(--blue)', 'var(--amber-btn)', 'var(--ink-2)'];
-        for (let i = 0; i < 34; i++) {
-            const p = document.createElement('i'); p.className = 'confetti';
-            const a = Math.random() * Math.PI * 2, d = 90 + Math.random() * 90;
-            p.style.cssText = `--dx:${(Math.cos(a) * d).toFixed(0)}px;--dy:${(Math.sin(a) * d).toFixed(0)}px;--r:${(Math.random() * 720 - 360).toFixed(0)}deg;background:${cols[i % 4]};animation-delay:${(Math.random() * 120).toFixed(0)}ms`;
-            host.appendChild(p); setTimeout(() => p.remove(), 1500);
-        }
-        host.classList.remove('burst'); void host.offsetWidth; host.classList.add('burst');
-        setTimeout(() => host.classList.remove('burst'), 1000);
-    }
-    function initMotion() {
-        document.querySelectorAll('.stat dd').forEach(e => e.classList.add('sk'));
-        [...document.querySelectorAll('.bar, .hero, .right > .card, .wk-hist > .card')].forEach((e, i) => { e.classList.add('rise'); e.style.setProperty('--i', i); });
-        const n = new Date(), s = n.getSeconds() + n.getMilliseconds() / 1000;
-        ['orbit', 'secHand'].forEach(id => { const el = $(id); if (el) el.style.animationDelay = `-${s.toFixed(2)}s`; });
-        if (LEVEL >= 2) { const b = document.createElement('i'); b.className = 'burst-ring'; $('dial').appendChild(b); }
-        document.addEventListener('pointerdown', e => {
-            const b = e.target.closest && e.target.closest('.dock button, .chip, .pill, .btn');
-            if (!b || b.disabled || REDUCED) return;
-            const r = b.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2;
-            const sp = document.createElement('span'); sp.className = 'ripple';
-            sp.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`;
-            b.appendChild(sp); setTimeout(() => sp.remove(), 650);
-        });
-        if (LEVEL >= 2 && !REDUCED) {
-            document.addEventListener('pointermove', e => {
-                const c = e.target.closest && e.target.closest('main .card'); if (!c) return;
-                const r = c.getBoundingClientRect();
-                c.style.setProperty('--mx', (e.clientX - r.left) + 'px'); c.style.setProperty('--my', (e.clientY - r.top) + 'px');
-            });
-            if (window.matchMedia('(hover: hover)').matches) {
-                const sel = LEVEL >= 3 ? 'main .card' : 'main .hero';
-                document.addEventListener('pointermove', e => {
-                    document.querySelectorAll('.tilting').forEach(x => { if (!x.contains(e.target)) { x.classList.remove('tilting'); x.style.removeProperty('--rx'); x.style.removeProperty('--ry'); } });
-                    if (window.innerWidth < 900) return;
-                    const c = e.target.closest && e.target.closest(sel); if (!c) return;
-                    const r = c.getBoundingClientRect(), px = (e.clientX - r.left) / r.width - .5, py = (e.clientY - r.top) / r.height - .5, mx = LEVEL >= 3 ? 3 : 2.5;
-                    c.classList.add('tilting'); c.style.setProperty('--rx', (-py * mx).toFixed(2) + 'deg'); c.style.setProperty('--ry', (px * mx).toFixed(2) + 'deg');
-                });
-            }
-        }
-        if (LEVEL >= 3 && !REDUCED) {
-            document.addEventListener('pointermove', e => {
-                document.querySelectorAll('.dock button').forEach(b => {
-                    const r = b.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), d = Math.hypot(dx, dy);
-                    if (d < 90 && !b.disabled && window.innerWidth >= 900) { b.style.setProperty('--bx', (dx * .14).toFixed(1) + 'px'); b.style.setProperty('--by', (dy * .2).toFixed(1) + 'px'); }
-                    else { b.style.setProperty('--bx', '0px'); b.style.setProperty('--by', '0px'); }
-                });
-            });
-        }
-    }
-    window.addEventListener('load', () => setTimeout(() => document.body.classList.add('ready'), 40));
-    setTimeout(() => { document.body.classList.add('ready'); document.body.classList.remove('is-loading'); }, 4000);
-
+    // Spark from the press point on punch buttons
+    document.addEventListener('pointerdown', e => {
+        const b = e.target.closest && e.target.closest('.dock button');
+        if (!b || b.disabled || REDUCED) return;
+        const sp = document.createElement('span'); sp.className = 'spark';
+        sp.style.left = e.clientX + 'px'; sp.style.top = e.clientY + 'px';
+        for (let i = 0; i < 8; i++) { const r = document.createElement('i'); r.style.setProperty('--a', (i * 45) + 'deg'); sp.appendChild(r); }
+        document.body.appendChild(sp); setTimeout(() => sp.remove(), 500);
+    });
 
     let currentUser = null;
     let currentProfile = null;
@@ -829,140 +615,101 @@
     let plannedBreakMin = 0;   // what-if break, never saved
     let weekData        = {};
     let selectedDay     = null;
+    let weekSig         = '';
 
     // ------------------------------------------------------------------
     // Small helpers
     // ------------------------------------------------------------------
     function getLocalDateKey(d = new Date()) {
-        const yyyy = d.getFullYear();
-        const mm = String(d.getMonth() + 1).padStart(2, '0');
-        const dd = String(d.getDate()).padStart(2, '0');
-        return `${yyyy}-${mm}-${dd}`;
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
     function escapeHtml(s) {
         return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     }
     function fmtTime(d) { return new Date(d).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); }
-    function fmtHM(totalMin) {
-        const m = Math.max(0, Math.round(totalMin));
-        return `${Math.floor(m / 60)}h ${m % 60}m`;
-    }
+    function fmtHM(totalMin) { const m = Math.max(0, Math.round(totalMin)); return `${Math.floor(m / 60)}h ${m % 60}m`; }
     function fmtTarget(h) { return `${h} ${Number(h) === 1 ? 'hour' : 'hours'} active target`; }
     function $(id) { return document.getElementById(id); }
 
-    function setSync(text, state) {
-        const el = $('syncStatus');
-        el.innerText = text;
-        el.dataset.state = state || 'busy';
-    }
+    function setSync(text, state) { const el = $('syncStatus'); el.innerText = text; el.dataset.state = state || 'busy'; }
 
     let toastTimer = null;
     function toast(msg) {
         const t = $('toast');
         t.innerText = msg;
-        t.classList.remove('show'); void t.offsetWidth;
-        t.classList.add('show');
+        t.classList.remove('show'); void t.offsetWidth; t.classList.add('show');
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
     }
-
     function timeParts(d) {
         let h = '', m = '', p = '';
-        new Intl.DateTimeFormat([], { hour: 'numeric', minute: '2-digit' }).formatToParts(new Date(d)).forEach(x => {
+        new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' }).formatToParts(new Date(d)).forEach(x => {
             if (x.type === 'hour') h = x.value; else if (x.type === 'minute') m = x.value; else if (x.type === 'dayPeriod') p = x.value;
         });
         return { big: `${h}:${m}`, suffix: p };
     }
     function setCenter(cap, big, suffix) {
         swapText($('dialCap'), cap);
-        swapText($('timeBanner'), big);
-        $('timeSuffix').innerText = suffix || '';
+        ledRender($('timeBanner'), big);
+        ledRender($('timeSuffix'), suffix || '');
     }
     function markNext(btn) {
         ['btnIn', 'btnBreak', 'btnBack', 'btnLogoff'].forEach(id => $(id).classList.remove('next'));
         if (btn) btn.classList.add('next');
     }
-    function setToday() {
-        $('todayLabel').innerText = new Date().toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' });
-    }
+    function setToday() { $('todayLabel').innerText = new Date().toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' }); }
 
     // ------------------------------------------------------------------
-    // Theme (auto / light / dark) and settings drawer
+    // Theme and settings drawer
     // ------------------------------------------------------------------
     function currentThemePref() { const t = document.documentElement.dataset.theme; return t === 'light' || t === 'dark' ? t : 'auto'; }
-    function themeLabel() { const t = currentThemePref(); return 'Theme: ' + t[0].toUpperCase() + t.slice(1); }
-    function cycleTheme() {
-        const next = { auto: 'light', light: 'dark', dark: 'auto' }[currentThemePref()];
+    function setTheme(next) {
         if (next === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = next;
         try { next === 'auto' ? localStorage.removeItem('theme') : localStorage.setItem('theme', next); } catch {}
-        $('btnTheme').innerText = themeLabel();
+        syncThemeSeg();
     }
-    function openSettings() {
-        const d = $('settingsDrawer');
-        if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', '');
-    }
-    function closeSettings() {
-        const d = $('settingsDrawer');
-        if (typeof d.close === 'function') d.close(); else d.removeAttribute('open');
-    }
+    function syncThemeSeg() { document.querySelectorAll('[data-theme-opt]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeOpt === currentThemePref()))); }
+    function openSettings() { const d = $('settingsDrawer'); if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', ''); }
+    function closeSettings() { const d = $('settingsDrawer'); if (typeof d.close === 'function') d.close(); else d.removeAttribute('open'); }
 
     function initUi() {
-        $('btnTheme').innerText = themeLabel();
+        syncThemeSeg();
+        $('themeSeg').addEventListener('click', e => { const b = e.target.closest('[data-theme-opt]'); if (b) setTheme(b.dataset.themeOpt); });
         $('dialToggle').addEventListener('click', () => { viewMode = (viewMode + 1) % 3; updateUI(); });
         $('chips').addEventListener('click', e => {
             const b = e.target.closest('.chip'); if (!b) return;
             const m = parseInt(b.dataset.min, 10);
             plannedBreakMin = plannedBreakMin === m ? 0 : m;
-            syncChips();
-            updateUI();
+            syncChips(); updateUI();
         });
-        // click on the dimmed backdrop closes the drawer
         $('settingsDrawer').addEventListener('click', e => { if (e.target === $('settingsDrawer')) closeSettings(); });
     }
-    function syncChips() {
-        document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(parseInt(c.dataset.min, 10) === plannedBreakMin)));
-    }
+    function syncChips() { document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(parseInt(c.dataset.min, 10) === plannedBreakMin))); }
 
     // ------------------------------------------------------------------
-    // Dial: ring = today's planned shift (arrival -> leave time).
+    // Shift strip: the bar runs from arrival to today's leave time.
     // ------------------------------------------------------------------
-    const DIAL_R = 118, DIAL_C = 2 * Math.PI * DIAL_R;
     let lastTickKey = '';
-
     function renderDial(activeMs, breakMs, spanMs, ghostMs = 0) {
         const span = Math.max(spanMs + ghostMs, 3600000);
         const a = Math.min(1, Math.max(0, activeMs / span));
         const b = Math.min(1 - a, Math.max(0, breakMs / span));
         const g = Math.min(1 - a - b, Math.max(0, ghostMs / span));
-        $('segActive').style.strokeDasharray = `${a * DIAL_C} ${DIAL_C}`;
-        const segB = $('segBreak');
-        segB.style.strokeDasharray = `${b * DIAL_C} ${DIAL_C}`;
-        segB.style.strokeDashoffset = `${-a * DIAL_C}`;
-        const segG = $('segGhost');
-        segG.style.strokeDasharray = `${g * DIAL_C} ${DIAL_C}`;
-        segG.style.strokeDashoffset = `${-(a + b) * DIAL_C}`;
-        $('nowHand').style.transform = `rotate(${(a + b) * 360}deg)`;
-
-        const n = Math.floor(span / 3600000);
-        const key = `${n}:${Math.round(span / 60000)}`;
+        const pc = v => (v * 100).toFixed(2) + '%';
+        $('segActive').style.width = pc(a);
+        $('segBreak').style.left = pc(a);   $('segBreak').style.width = pc(b);
+        $('segGhost').style.left = pc(a + b); $('segGhost').style.width = pc(g);
+        $('nowMark').style.left = pc(a + b);
+        const n = Math.floor(span / 3600000), key = `${n}:${Math.round(span / 60000)}`;
         if (key !== lastTickKey) {
             lastTickKey = key;
-            let ticks = '';
-            for (let i = 0; i <= n; i++) {
-                const ang = ((i * 3600000 / span) * 360 - 90) * Math.PI / 180;
-                const r1 = i === 0 ? 133 : 138, r2 = i === 0 ? 156 : 150;
-                ticks += `<line class="tick${i === 0 ? ' start' : ''}" style="--t:${i}" x1="${(160 + r1 * Math.cos(ang)).toFixed(2)}" y1="${(160 + r1 * Math.sin(ang)).toFixed(2)}" x2="${(160 + r2 * Math.cos(ang)).toFixed(2)}" y2="${(160 + r2 * Math.sin(ang)).toFixed(2)}"/>`;
-            }
-            $('dialTicks').innerHTML = ticks;
+            let t = '';
+            for (let i = 1; i <= n; i++) { const x = i * 3600000 / span; if (x < 0.995) t += `<span style="left:${(x * 100).toFixed(2)}%"></span>`; }
+            $('stripTicks').innerHTML = t;
         }
+        $('strip').setAttribute('aria-label', `${fmtHM(activeMs / 60000)} active and ${fmtHM(breakMs / 60000)} in breaks so far`);
     }
-
-    function setProgress(activeMs) {
-        const targetMs = targetActiveMinutes * 60000;
-        const pct = Math.min(100, Math.max(0, activeMs / targetMs * 100));
-        $('progFill').style.width = pct.toFixed(1) + '%';
-        $('progText').innerHTML = `<b>${fmtHM(activeMs / 60000)}</b> of ${fmtHM(targetActiveMinutes).replace(/ 0m$/, '')}, ${Math.round(pct)}%`;
-    }
+    function setStripEnds(start, end) { swapText($('stripStart'), start); swapText($('stripEnd'), end); }
 
     // ------------------------------------------------------------------
     // Init
@@ -970,17 +717,24 @@
     async function init() {
         initUi();
         wireActivePreview();
-        initMotion();
         setToday();
         renderDial(0, 0, targetActiveMinutes * 60000);
-        setProgress(0);
 
-        const { data: { session } } = await sb.auth.getSession();
-        if (!session) { window.location.href = "login.html"; return; }
-        currentUser = session.user;
-
-        const { data: profile, error } = await sb.from('profiles').select('*').eq('id', currentUser.id).single();
-        if (error || !profile) { setSync("Couldn't load your profile. Refresh to try again.", 'bad'); return; }
+        let profile;
+        if (DEMO) {
+            document.body.classList.add('demo');
+            currentUser = { id: 'demo' };
+            profile = { full_name: 'Harish Kulkarni', role: 'admin', target_hours: 7, standard_shift_hours: 8, is_active: true };
+            seedDemo();
+        } else {
+            if (!sb) { setSync("Couldn't load the app. Check your connection and refresh.", 'bad'); return; }
+            const { data: { session } } = await sb.auth.getSession();
+            if (!session) { window.location.href = "login.html"; return; }
+            currentUser = session.user;
+            const res = await sb.from('profiles').select('*').eq('id', currentUser.id).single();
+            if (res.error || !res.data) { setSync("Couldn't load your profile. Refresh to try again.", 'bad'); return; }
+            profile = res.data;
+        }
         currentProfile = profile;
 
         const displayName = profile.full_name || profile.email || '';
@@ -992,7 +746,6 @@
         targetActiveMinutes = (profile.target_hours || 7) * 60;
         $('targetLabel').innerText = fmtTarget(profile.target_hours || 7);
         $('inputTargetHours').value = profile.target_hours || 7;
-
         standardShiftHours = profile.standard_shift_hours || 8;
         $('inputStandardShiftHours').value = standardShiftHours;
 
@@ -1004,7 +757,6 @@
         refreshGreythrStatus();
         refreshNotifyStatus();
         await loadFromCloud();
-        document.body.classList.remove('is-loading');
         updateUI();
         loadHistory();
         loadWeekSummary();
@@ -1019,22 +771,50 @@
     }
 
     async function handleLogout() {
+        if (DEMO) { toast("Demo mode: nothing to log out of"); return; }
         await sb.auth.signOut();
         window.location.href = "login.html";
+    }
+
+    // ------------------------------------------------------------------
+    // Demo data
+    // ------------------------------------------------------------------
+    let demoLog = null, demoWeek = [], demoHistory = [];
+    function seedDemo() {
+        const now = new Date(), at = (h, m) => { const d = new Date(now); d.setHours(h, m, 0, 0); return d; };
+        let start = at(9, 48);
+        if (start > now) start = new Date(now.getTime() - 4.5 * 3600000);
+        const elapsed = now - start, brk = Math.min(32 * 60000, elapsed * 0.12);
+        firstInTime = start; accumulatedBreakMs = brk; accumulatedActiveMs = elapsed - brk - 60000;
+        lastScrapedAt = new Date(now.getTime() - 60000); lastStateChangeTime = lastScrapedAt;
+        currentState = 'ACTIVE'; isManualOverride = false;
+        const outAt = new Date(start.getTime() + (elapsed - brk) * 0.55), backAt = new Date(outAt.getTime() + brk);
+        const hms = d => d.toTimeString().slice(0, 8);
+        demoLog = { is_manual_override: false, last_in_str: hms(backAt), last_out_str: hms(outAt), missed_out_count: 0,
+            swipes: [{ type: 'IN', time: hms(start) }, { type: 'OUT', time: hms(outAt) }, { type: 'IN', time: hms(backAt) }] };
+        const sample = [7.4, 6.6, 7.1, 7.9, 5.2, 0, 0], states = ['COMPLETED'];
+        const mon = getMondayOfWeek(now);
+        for (let i = 0; i < 7; i++) {
+            const d = new Date(mon); d.setDate(mon.getDate() + i);
+            const k = getLocalDateKey(d);
+            if (k >= getLocalDateKey(now) || !sample[i]) continue;
+            demoWeek.push({ date_tracked: k, accumulated_active_ms: sample[i] * 3600000, accumulated_break_ms: (20 + i * 7) * 60000 });
+        }
+        for (let i = 1; i <= 6; i++) {
+            const d = new Date(now); d.setDate(now.getDate() - i);
+            if (d.getDay() === 0 || d.getDay() === 6) continue;
+            demoHistory.push({ date_tracked: getLocalDateKey(d), current_state: states[0], accumulated_active_ms: (6.4 + (i % 3) * 0.6) * 3600000, accumulated_break_ms: (18 + i * 6) * 60000 });
+        }
     }
 
     // ------------------------------------------------------------------
     // Leave-time alerts
     // ------------------------------------------------------------------
     function refreshNotifyStatus() {
-        const el = $('notifyStatus');
-        const enableBtn = $('btnEnableNotify');
-        const disableBtn = $('btnDisableNotify');
-
+        const el = $('notifyStatus'), enableBtn = $('btnEnableNotify'), disableBtn = $('btnDisableNotify');
         if (typeof Notification === 'undefined') {
             el.innerText = "This browser doesn't support notifications.";
-            enableBtn.disabled = true; disableBtn.disabled = true;
-            return;
+            enableBtn.disabled = true; disableBtn.disabled = true; return;
         }
         if (notifyEnabled && Notification.permission === 'granted') {
             el.innerHTML = "<strong>Alerts are on.</strong> You get a notice 15 minutes before you can leave, and another when you reach your target. Keep this tab open.";
@@ -1047,7 +827,6 @@
             enableBtn.style.display = 'block'; disableBtn.style.display = 'none';
         }
     }
-
     async function enableNotifications() {
         if (typeof Notification === 'undefined') return;
         const perm = await Notification.requestPermission();
@@ -1059,64 +838,56 @@
         }
         refreshNotifyStatus();
     }
-
     function disableNotifications() {
         notifyEnabled = false;
         try { localStorage.setItem('leaveNotify', 'false'); } catch {}
-        refreshNotifyStatus();
-        toast("Alerts are off");
+        refreshNotifyStatus(); toast("Alerts are off");
     }
-
     function maybeNotify(title, body) {
         if (!notifyEnabled || typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
-        try { new Notification(title, { body }); } catch { /* some browsers restrict this off-focus; fail silently */ }
+        try { new Notification(title, { body }); } catch { /* some browsers restrict this off-focus */ }
     }
 
     // ------------------------------------------------------------------
     // This week
     // ------------------------------------------------------------------
     function getMondayOfWeek(d = new Date()) {
-        const day = d.getDay(); // 0=Sun..6=Sat
-        const diff = day === 0 ? 6 : day - 1;
-        const monday = new Date(d);
-        monday.setHours(0, 0, 0, 0);
-        monday.setDate(d.getDate() - diff);
+        const day = d.getDay(), diff = day === 0 ? 6 : day - 1;
+        const monday = new Date(d); monday.setHours(0, 0, 0, 0); monday.setDate(d.getDate() - diff);
         return monday;
     }
-
     function selectDay(key) {
         selectedDay = key;
         document.querySelectorAll('.wk-bar').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.key === key)));
-        const ro = $('weekReadout'); ro.classList.remove('swap'); void ro.offsetWidth; ro.classList.add('swap');
-        const d = new Date(key + 'T00:00:00');
-        const title = d.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'short' });
-        const row = weekData[key];
-        const targetHrs = targetActiveMinutes / 60;
+        const ro = $('weekReadout');
+        const title = new Date(key + 'T00:00:00').toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'short' });
+        const row = weekData[key], targetHrs = targetActiveMinutes / 60;
         if (!row) { ro.innerHTML = `<b>${escapeHtml(title)}</b><span>Nothing logged.</span>`; return; }
         const hrs = row.a / 3600000;
         const verdict = hrs >= targetHrs ? 'Target met.' : `${fmtHM((targetHrs - hrs) * 60)} short of target.`;
         ro.innerHTML = `<b>${escapeHtml(title)}</b><span>${fmtHM(row.a / 60000)} active, ${fmtHM(row.b / 60000)} in breaks. ${verdict}</span>`;
     }
-
     async function loadWeekSummary() {
         if (!currentUser) return;
         const monday = getMondayOfWeek();
         const sunday = new Date(monday); sunday.setDate(monday.getDate() + 6);
-        const from = getLocalDateKey(monday);
-        const to = getLocalDateKey(sunday);
-        const { data, error } = await sb.from('tracker_logs')
-            .select('date_tracked, accumulated_active_ms, accumulated_break_ms')
-            .eq('user_id', currentUser.id).gte('date_tracked', from).lte('date_tracked', to);
-
+        const from = getLocalDateKey(monday), to = getLocalDateKey(sunday);
+        let data, error;
+        if (DEMO) {
+            const { a, b } = liveTotals();
+            data = [...demoWeek, { date_tracked: getLocalDateKey(), accumulated_active_ms: a, accumulated_break_ms: b }];
+        } else {
+            ({ data, error } = await sb.from('tracker_logs')
+                .select('date_tracked, accumulated_active_ms, accumulated_break_ms')
+                .eq('user_id', currentUser.id).gte('date_tracked', from).lte('date_tracked', to));
+        }
         const sub = $('weekSummarySubtitle');
         if (error) { sub.innerText = "Couldn't load this week's totals."; return; }
-
         const short = { day: 'numeric', month: 'short' };
         sub.innerText = `${monday.toLocaleDateString([], short)} to ${sunday.toLocaleDateString([], short)}`;
 
         weekData = {};
         (data || []).forEach(r => { weekData[r.date_tracked] = { a: parseFloat(r.accumulated_active_ms) || 0, b: parseFloat(r.accumulated_break_ms) || 0 }; });
-
         const days = (data || []).length;
         const totalActiveHrs = Object.values(weekData).reduce((s, r) => s + r.a / 3600000, 0);
         const targetHrs = targetActiveMinutes / 60;
@@ -1126,7 +897,7 @@
         $('lblWeekDays').innerText = days;
         countTo($('lblWeekActive'), totalActiveHrs * 60, fmtH);
         const vsEl = $('lblWeekVsTarget');
-        vsEl.innerText = `${vsTarget >= 0 ? '+' : '-'}${Math.abs(vsTarget).toFixed(1)}h`;
+        vsEl.innerText = `${vsTarget >= 0 ? '+' : '−'}${Math.abs(vsTarget).toFixed(1)}h`;
         vsEl.className = vsTarget >= 0 ? 'pos' : 'neg';
         $('lblWeekMet').innerText = days ? `${met} of ${days}` : '--';
 
@@ -1135,16 +906,15 @@
         let bars = '', names = '';
         for (let i = 0; i < 7; i++) {
             const d = new Date(monday); d.setDate(monday.getDate() + i);
-            const key = getLocalDateKey(d);
-            const row = weekData[key];
+            const key = getLocalDateKey(d), row = weekData[key];
             const hrs = row ? row.a / 3600000 : 0;
             const pct = row ? Math.min(100, (hrs / (targetHrs * 1.25)) * 100) : 0;
             const isMet = row && hrs >= targetHrs;
-            bars += `<button class="wk-bar${isMet ? ' met' : ''}${row ? '' : ' none'}" data-key="${key}" style="--dly:${i * 70}ms;--bh:${row ? pct.toFixed(1) : 0}%" data-val="${row ? fmtHM(hrs * 60) : 'No data'}" aria-label="${labels[i]}, ${row ? fmtHM(hrs * 60) + ' active' : 'nothing logged'}" aria-pressed="false"><span class="fill" style="height:3px" data-h="${row ? pct.toFixed(1) + '%' : '3px'}"></span></button>`;
+            bars += `<button class="wk-bar${isMet ? ' met' : ''}${row ? '' : ' none'}" data-key="${key}" style="--dly:${i * 60}ms;--bh:${row ? pct.toFixed(1) : 0}%" data-val="${row ? fmtHM(hrs * 60) : 'No data'}" aria-label="${labels[i]}, ${row ? fmtHM(hrs * 60) + ' active' : 'nothing logged'}" aria-pressed="false"><span class="fill" style="height:3px" data-h="${row ? pct.toFixed(1) + '%' : '3px'}"></span></button>`;
             names += `<div${key === todayKey ? ' class="today"' : ''}>${labels[i]}</div>`;
         }
         const plot = $('weekPlot');
-        const sig = JSON.stringify([weekData, targetHrs, from]);
+        const sig = JSON.stringify([DEMO ? Object.keys(weekData) : weekData, targetHrs, from]);
         if (sig !== weekSig) {
             weekSig = sig;
             plot.querySelectorAll('.wk-bar').forEach(n => n.remove());
@@ -1153,8 +923,7 @@
             $('weekDays').innerHTML = names;
             requestAnimationFrame(() => requestAnimationFrame(() => plot.querySelectorAll('.fill').forEach(f => { f.style.height = f.dataset.h; })));
         }
-        $('weekTargetLabel').innerText = `${Number(targetHrs.toFixed(2))}h`;
-
+        $('weekTargetLabel').innerText = `${Number(targetHrs.toFixed(2))}h target`;
         const keep = selectedDay && selectedDay >= from && selectedDay <= to ? selectedDay : todayKey;
         if (keep >= from && keep <= to) selectDay(keep);
     }
@@ -1163,6 +932,7 @@
     // Cloud sync
     // ------------------------------------------------------------------
     async function saveToCloud() {
+        if (DEMO) { setSync("Demo mode. Nothing is saved.", 'ok'); toast("Demo mode: change shown but not saved"); return; }
         setSync("Saving…", 'busy');
         const payload = {
             user_id:                 currentUser.id,
@@ -1184,8 +954,6 @@
     // Swipes: last in / last out / timeline
     // ------------------------------------------------------------------
     const STALE_AFTER_MIN = 5;
-
-    // "13:23:11" / "01:23:11 PM" on today's date → Date (local)
     function clockToDate(str, dateKey = currentSavedDate) {
         const m = String(str || '').match(/(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(am|pm)?/i);
         if (!m) return null;
@@ -1195,57 +963,45 @@
         const [y, mo, d] = dateKey.split('-').map(Number);
         return new Date(y, mo - 1, d, h, mi, se);
     }
-
     function renderSwipes(log) {
         const trail = $('swipeTrail'), note = $('swipeNote');
         const lastIn  = log && log.last_in_str  && log.last_in_str  !== '--:--' ? clockToDate(log.last_in_str)  : null;
         const lastOut = log && log.last_out_str && log.last_out_str !== '--:--' ? clockToDate(log.last_out_str) : null;
         swapText($('lblLastIn'), lastIn ? fmtTime(lastIn) : '--:--');
-
-        let swipes = (log && Array.isArray(log.swipes)) ? log.swipes : [];
+        const swipes = (log && Array.isArray(log.swipes)) ? log.swipes : [];
         let outText = '--:--';
         if (lastOut) outText = fmtTime(lastOut);
         else if (log && !log.is_manual_override && (swipes.length || lastIn)) outText = 'No OUT yet';
         swapText($('lblLastOut'), outText);
 
-        if (!swipes.length || (log && log.is_manual_override)) {
-            trail.hidden = true; note.hidden = true; trail.innerHTML = ''; return;
-        }
-
+        if (!swipes.length || (log && log.is_manual_override)) { trail.hidden = true; note.hidden = true; trail.innerHTML = ''; return; }
         let prev = null, html = '<span class="lbl">Swipes</span>';
         for (const s of swipes) {
-            if (prev === 'IN' && s.type === 'IN') html += '<span class="sw-pill miss" title="An OUT swipe is missing here">OUT ?</span>';
+            if (prev === 'IN' && s.type === 'IN') html += '<span class="sw-pill miss" title="An OUT swipe is missing here">OUT missing</span>';
             const d = clockToDate(s.time);
-            const cls = s.type === 'IN' ? 'in' : 'out';
-            html += `<span class="sw-pill ${cls}">${s.type === 'IN' ? 'IN' : 'OUT'} ${escapeHtml(d ? fmtTime(d) : s.time)}</span>`;
+            html += `<span class="sw-pill ${s.type === 'IN' ? 'in' : 'out'}">${s.type === 'IN' ? 'In' : 'Out'} ${escapeHtml(d ? fmtTime(d) : s.time)}</span>`;
             prev = s.type;
         }
-        trail.innerHTML = html;
-        trail.hidden = false;
-
+        trail.innerHTML = html; trail.hidden = false;
         const missed = log.missed_out_count || 0;
         if (missed > 0) {
             note.innerHTML = `<strong>${missed === 1 ? 'One OUT swipe is' : missed + ' OUT swipes are'} missing.</strong> The gap between back-to-back INs counts as a break, the way greytHR counts it. If you never stepped out, use Settings → Fix today's times.`;
             note.hidden = false;
-        } else {
-            note.hidden = true;
-        }
+        } else note.hidden = true;
     }
 
     let lastCloudSig = null;
-
     async function loadFromCloud() {
         if (!currentUser) return;
+        if (DEMO) { renderSwipes(demoLog); setSync("Updating automatically from greytHR", 'ok'); return; }
         try {
             const { data: log, error } = await sb.from('tracker_logs').select('*')
                 .eq('user_id', currentUser.id).eq('date_tracked', currentSavedDate).maybeSingle();
             if (error) throw error;
-
             const sig = log ? [log.current_state, log.accumulated_active_ms, log.accumulated_break_ms, log.is_manual_override, log.first_in_time].join('|') : 'none';
             const changed = lastCloudSig !== null && sig !== lastCloudSig;
             lastCloudSig = sig;
             if (changed) { loadHistory(); loadWeekSummary(); }
-
             if (log) {
                 isManualOverride    = log.is_manual_override || false;
                 currentState        = log.current_state;
@@ -1254,24 +1010,16 @@
                 accumulatedBreakMs  = parseFloat(log.accumulated_break_ms)  || 0;
                 lastStateChangeTime = log.last_state_change_time ? new Date(log.last_state_change_time) : null;
                 lastScrapedAt       = log.last_scraped_at        ? new Date(log.last_scraped_at)        : null;
-
                 renderSwipes(log);
-
-                if (isManualOverride) {
-                    setSync("Manual times. Auto-sync paused for today.", 'ok');
-                } else {
+                if (isManualOverride) setSync("Manual times. Auto-sync paused for today.", 'ok');
+                else {
                     const ageMin = lastScrapedAt ? Math.round((Date.now() - lastScrapedAt.getTime()) / 60000) : null;
-                    if (ageMin !== null && ageMin >= STALE_AFTER_MIN && currentState !== 'COMPLETED') {
-                        setSync(`Last update from greytHR ${ageMin} min ago`, 'warn');
-                    } else {
-                        setSync("Updating automatically from greytHR", 'ok');
-                    }
+                    if (ageMin !== null && ageMin >= STALE_AFTER_MIN && currentState !== 'COMPLETED') setSync(`Last update from greytHR ${ageMin} min ago`, 'warn');
+                    else setSync("Updating automatically from greytHR", 'ok');
                 }
             } else {
-                currentState = "NOT_STARTED";
-                isManualOverride = false;
-                renderSwipes(null);
-                setSync("No punches yet today", 'busy');
+                currentState = "NOT_STARTED"; isManualOverride = false;
+                renderSwipes(null); setSync("No punches yet today", 'busy');
             }
         } catch {
             setSync("Can't reach the cloud. Showing the last times we have.", 'bad');
@@ -1313,8 +1061,8 @@
         lastStateChangeTime = now; lastScrapedAt = now; currentState = "COMPLETED";
         updateUI(); saveToCloud();
     }
-
     async function clearOverride() {
+        if (DEMO) { toast("Demo mode: nothing to switch back"); return; }
         if (!confirm("Switch back to automatic updates from greytHR for today?")) return;
         setSync("Switching back to auto-sync…", 'busy');
         isManualOverride = false;
@@ -1323,37 +1071,23 @@
         if (!error) { await loadFromCloud(); toast("Auto-sync is back on"); closeSettings(); }
         else setSync("Couldn't switch back. Try again.", 'bad');
     }
-
     function applyCorrection() {
-        const rawFirstIn = $('inputFirstIn').value;
-        const rawLastIn  = $('inputLastIn').value;
-        const rawActiveHrs = $('inputActiveHrs').value;
-
+        const rawFirstIn = $('inputFirstIn').value, rawLastIn = $('inputLastIn').value, rawActiveHrs = $('inputActiveHrs').value;
         if (!rawFirstIn || !rawActiveHrs) { toast("Enter your first in time and the active hours from the portal."); return; }
-
         const activeHrs = parseHours(rawActiveHrs);
         if (activeHrs === null || activeHrs > 24) { toast("Couldn't read the active hours. Try 01:47 or 1h 47m."); return; }
-
         const fIn = clockToDate(rawFirstIn);
         const lIn = rawLastIn ? clockToDate(rawLastIn) : new Date();
         if (!fIn || fIn > new Date()) { toast("First in can't be in the future."); return; }
         if (lIn < fIn) { toast("Last in can't be earlier than first in."); return; }
-
         isManualOverride = true;
-        firstInTime = fIn;
-        lastStateChangeTime = lIn;
-        lastScrapedAt = new Date();
+        firstInTime = fIn; lastStateChangeTime = lIn; lastScrapedAt = new Date();
         accumulatedActiveMs = Math.round(activeHrs * 3600 * 1000);
-
-        const wallClockMs = lastStateChangeTime - firstInTime;
-        accumulatedBreakMs = Math.max(0, wallClockMs - accumulatedActiveMs);
+        accumulatedBreakMs = Math.max(0, (lastStateChangeTime - firstInTime) - accumulatedActiveMs);
         currentState = "ACTIVE";
-
-        updateUI(); saveToCloud();
-        closeSettings();
+        updateUI(); saveToCloud(); closeSettings();
     }
-
-    // Accepts what people copy from the portal: 01:47 · 1:47:30 · 1h 47m · 107m · 1.78
+    // Accepts what people copy from the portal: 01:47, 1:47:30, 1h 47m, 107m, 1.78
     function parseHours(raw) {
         const s = String(raw ?? '').toLowerCase().replace(/,/g, '.').trim();
         if (!s) return null;
@@ -1369,10 +1103,8 @@
         if ((m = s.match(/^(\d+(?:\.\d+)?)$/))) return +m[1];
         return null;
     }
-
     function wireActivePreview() {
         const input = $('inputActiveHrs'), prev = $('activePreview');
-        if (!input || !prev) return;
         input.addEventListener('input', () => {
             const raw = input.value.trim();
             prev.className = 'field-preview';
@@ -1383,35 +1115,26 @@
         });
         input.addEventListener('keydown', e => { if (e.key === 'Enter') applyCorrection(); });
     }
-
     async function saveTargets() {
-        const activeVal = parseFloat($('inputTargetHours').value);
-        const standardVal = parseFloat($('inputStandardShiftHours').value);
+        const activeVal = parseFloat($('inputTargetHours').value), standardVal = parseFloat($('inputStandardShiftHours').value);
         if (isNaN(activeVal) || activeVal <= 0 || isNaN(standardVal) || standardVal <= 0) { toast("Enter a number of hours in both fields."); return; }
-        const { error } = await sb.from('profiles').update({ target_hours: activeVal, standard_shift_hours: standardVal }).eq('id', currentUser.id);
+        const error = DEMO ? null : (await sb.from('profiles').update({ target_hours: activeVal, standard_shift_hours: standardVal }).eq('id', currentUser.id)).error;
         if (!error) {
-            targetActiveMinutes = activeVal * 60;
-            standardShiftHours = standardVal;
+            targetActiveMinutes = activeVal * 60; standardShiftHours = standardVal;
             $('targetLabel').innerText = fmtTarget(activeVal);
-            updateUI();
-            loadWeekSummary();
-            toast("Targets saved");
-        } else {
-            toast("Couldn't save your targets. Try again.");
-        }
+            updateUI(); loadWeekSummary(); toast("Targets saved");
+        } else toast("Couldn't save your targets. Try again.");
     }
 
     // ------------------------------------------------------------------
     // greytHR auto-sync settings
     // ------------------------------------------------------------------
     async function refreshGreythrStatus() {
-        const { data, error } = await sb.rpc('get_my_greythr_status');
-        const el = $('greythrStatus');
-        const form = $('greythrForm');
+        const { data, error } = DEMO ? { data: [{ is_enabled: true, username: 'FTRN-PUN-0000', domain: 'futrantechsolutions.greythr.com' }] } : await sb.rpc('get_my_greythr_status');
+        const el = $('greythrStatus'), form = $('greythrForm');
         if (error || !data || data.length === 0) {
             el.innerHTML = "Not connected. Add your greytHR login below to update your times automatically.";
-            form.style.display = 'block';
-            return;
+            form.style.display = 'block'; return;
         }
         const row = data[0];
         el.innerHTML = row.is_enabled
@@ -1419,13 +1142,10 @@
             : `Paused. Last connected as ${escapeHtml(row.username)} on ${escapeHtml(row.domain)}`;
         form.style.display = 'none';
     }
-
     async function saveGreythrCreds() {
-        const domain = $('inputGreythrDomain').value.trim()
-            .replace(/^https?:\/\//i, '')
-            .replace(/\/+$/, '');
-        const username = $('inputGreythrUser').value.trim();
-        const password = $('inputGreythrPass').value;
+        if (DEMO) { toast("Demo mode: login not saved"); return; }
+        const domain = $('inputGreythrDomain').value.trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+        const username = $('inputGreythrUser').value.trim(), password = $('inputGreythrPass').value;
         if (!domain || !username || !password) { toast("Fill in the domain, employee ID and password."); return; }
         const { error } = await sb.rpc('save_greythr_credentials', { p_domain: domain, p_username: username, p_password: password });
         if (error) { toast("Couldn't save your login. Try again."); return; }
@@ -1433,14 +1153,14 @@
         toast("Login saved. Auto-sync is on.");
         refreshGreythrStatus();
     }
-
     async function toggleGreythrSync(enabled) {
+        if (DEMO) { toast("Demo mode: sync unchanged"); return; }
         await sb.rpc('set_greythr_sync_enabled', { p_enabled: enabled });
         toast(enabled ? "Auto-sync is on" : "Auto-sync is paused");
         refreshGreythrStatus();
     }
-
     async function removeGreythrCreds() {
+        if (DEMO) { toast("Demo mode: login not removed"); return; }
         if (!confirm("Remove your saved greytHR login? Auto-sync stops until you add it again.")) return;
         await sb.rpc('delete_greythr_credentials');
         toast("Login removed");
@@ -1451,8 +1171,6 @@
     // History
     // ------------------------------------------------------------------
     const stateName = { NOT_STARTED: 'Not started', ACTIVE: 'Active', ON_BREAK: 'On break', COMPLETED: 'Ended' };
-
-    // Active/break for today including the time since the last sync, same maths as the dial.
     function liveTotals(now = new Date()) {
         let a = accumulatedActiveMs, b = accumulatedBreakMs;
         const anchor = isManualOverride ? lastStateChangeTime : lastScrapedAt;
@@ -1462,8 +1180,6 @@
         }
         return { a: Math.max(0, a), b: Math.max(0, b) };
     }
-
-    // Keep today's row in "Last 7 days" ticking with the rest of the page.
     function paintTodayLive() {
         if (!currentSavedDate || currentState === 'NOT_STARTED') return;
         const tr = document.querySelector(`#historyBody tr[data-key="${currentSavedDate}"]`);
@@ -1477,21 +1193,25 @@
         if (ac && ac.textContent !== aTxt) ac.textContent = aTxt;
         if (bc && bc.textContent !== bTxt) bc.textContent = bTxt;
     }
-
     async function loadHistory() {
-        const { data, error } = await sb.from('tracker_logs')
-            .select('date_tracked, current_state, accumulated_active_ms, accumulated_break_ms')
-            .eq('user_id', currentUser.id).order('date_tracked', { ascending: false }).limit(7);
-        const body = $('historyBody');
-        if (error || !data || data.length === 0) {
-            body.innerHTML = '<tr><td colspan="4" class="empty">No days logged yet.</td></tr>';
-            return;
+        if (!currentUser) return;
+        let data, error;
+        if (DEMO) {
+            const { a, b } = liveTotals();
+            data = [{ date_tracked: getLocalDateKey(), current_state: currentState, accumulated_active_ms: a, accumulated_break_ms: b }, ...demoHistory].slice(0, 7);
+        } else {
+            ({ data, error } = await sb.from('tracker_logs')
+                .select('date_tracked, current_state, accumulated_active_ms, accumulated_break_ms')
+                .eq('user_id', currentUser.id).order('date_tracked', { ascending: false }).limit(7));
         }
-        body.innerHTML = data.map((row, i) => {
+        const body = $('historyBody');
+        if (error || !data || data.length === 0) { body.innerHTML = '<tr><td colspan="4" class="empty">No days logged yet. Your first day shows up here once you start.</td></tr>'; return; }
+        const todayKey = getLocalDateKey();
+        body.innerHTML = data.map(row => {
             const activeMin = Math.round((row.accumulated_active_ms || 0) / 60000);
             const breakMin  = Math.round((row.accumulated_break_ms  || 0) / 60000);
             const day = new Date(row.date_tracked + 'T00:00:00').toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' });
-            return `<tr style="--r:${i}" data-key="${escapeHtml(row.date_tracked)}">
+            return `<tr data-key="${escapeHtml(row.date_tracked)}"${row.date_tracked === todayKey ? ' class="is-today"' : ''}>
                 <td>${escapeHtml(day)}</td>
                 <td><span class="st ${escapeHtml(row.current_state)}" data-cell="st">${escapeHtml(stateName[row.current_state] || row.current_state)}</span></td>
                 <td class="n" data-cell="a">${Math.floor(activeMin/60)}h ${activeMin%60}m</td>
@@ -1519,10 +1239,7 @@
 
     function updateUI() {
         checkAndResetNewDay();
-        const hs = HERO_STATE[currentState] || 'ns';
-        $('hero').dataset.state = hs;
-        if (lastHero !== null && lastHero !== hs) ringPulse();
-        lastHero = hs;
+        $('hero').dataset.state = HERO_STATE[currentState] || 'ns';
 
         const btnIn = $('btnIn'), btnBreak = $('btnBreak'), btnBack = $('btnBack'), btnLogoff = $('btnLogoff');
         const badge = $('statusBadge');
@@ -1539,7 +1256,7 @@
             setCenter("Leave at", "--:--", "");
             swapText(countdown, "Start your day, or wait for greytHR");
             renderDial(0, 0, targetActiveMinutes * 60000);
-            setProgress(0);
+            setStripEnds('--:--', '--:--');
             renderPlanner(null, "Start your day to plan a break.");
             return;
         }
@@ -1556,36 +1273,19 @@
                 btnIn.disabled = true; btnBreak.disabled = true; btnBack.disabled = true; btnLogoff.disabled = true; markNext(null);
             }
         } else {
-            swapText(badge, currentState.replace('_', ' ').toLowerCase().replace(/^./, c => c.toUpperCase()));
+            swapText(badge, stateName[currentState] || currentState);
         }
 
         if (firstInTime) {
             swapText($('lblFirstIn'), fmtTime(firstInTime));
-            const standardDeparture = new Date(new Date(firstInTime).getTime() + standardShiftHours * 3600 * 1000);
-            swapText($('lblStandardDeparture'), fmtTime(standardDeparture));
-        } else {
-            swapText($('lblStandardDeparture'), '--:--');
-        }
+            swapText($('lblStandardDeparture'), fmtTime(new Date(new Date(firstInTime).getTime() + standardShiftHours * 3600 * 1000)));
+        } else swapText($('lblStandardDeparture'), '--:--');
 
         const now = new Date();
-        let liveActiveMs = accumulatedActiveMs, liveBreakMs = accumulatedBreakMs;
-        if (LEVEL >= 3 && now.getMinutes() !== lastMin) { if (lastMin !== null && currentState !== 'NOT_STARTED') ringPulse(); lastMin = now.getMinutes(); }
-        const trackingAnchor = isManualOverride ? lastStateChangeTime : lastScrapedAt;
-
-        if (trackingAnchor) {
-            const anchorTs = new Date(trackingAnchor).getTime();
-            if (now.getTime() > anchorTs) {
-                if (currentState === "ACTIVE") liveActiveMs += (now.getTime() - anchorTs);
-                else if (currentState === "ON_BREAK") liveBreakMs += (now.getTime() - anchorTs);
-            }
-        }
-
-        const activeMin = Math.max(0, Math.floor(liveActiveMs / 60000));
-        const breakMin  = Math.max(0, Math.floor(liveBreakMs  / 60000));
-
+        const { a: liveActiveMs, b: liveBreakMs } = liveTotals(now);
+        const activeMin = Math.floor(liveActiveMs / 60000), breakMin = Math.floor(liveBreakMs / 60000);
         countTo($('lblBreakTime'), breakMin, fmtB);
         countTo($('lblActiveHrs'), activeMin, fmtH);
-        setProgress(liveActiveMs);
 
         if (!firstInTime) return;
 
@@ -1597,45 +1297,36 @@
             setCenter("Day ended at", t.big, t.suffix);
             swapText(countdown, `${Math.floor(activeMin/60)}h ${activeMin%60}m active`);
             renderDial(liveActiveMs, liveBreakMs, totalShiftMs);
+            setStripEnds(fmtTime(firstInTime), fmtTime(lastStateChangeTime || now));
             renderPlanner(null, "Your day has ended.");
             return;
         }
 
-        const remMs = departure - now;
-        const reached = remMs <= 0;
-        if (wasReached === false && reached) celebrate();
-        wasReached = reached;
+        const remMs = departure - now, reached = remMs <= 0;
         const pct = Math.min(100, Math.round(liveActiveMs / (targetActiveMinutes * 60000) * 100));
 
         if (viewMode === 0) {
             const t = timeParts(departure);
             setCenter("Leave at", t.big, t.suffix);
         } else if (viewMode === 1) {
-            const rem = Math.max(0, remMs);
-            const h = Math.floor(rem / 3600000), m = Math.floor((rem % 3600000) / 60000);
-            setCenter(reached ? "Target reached" : "Time left", `${h}:${String(m).padStart(2, '0')}`, "hrs");
+            const rem = Math.max(0, remMs), h = Math.floor(rem / 3600000), m = Math.floor((rem % 3600000) / 60000);
+            setCenter(reached ? "Target reached" : "Time left", `${h}:${String(m).padStart(2, '0')}`, "LEFT");
         } else {
             setCenter("Of your target", String(pct), "%");
         }
 
         renderDial(liveActiveMs, liveBreakMs, totalShiftMs, plannedBreakMin * 60000);
+        setStripEnds(fmtTime(firstInTime), fmtTime(new Date(departure.getTime() + plannedBreakMin * 60000)));
         renderPlanner(departure);
 
         if (reached) {
             swapText(countdown, "You can leave now");
-            if (!notifiedGoalReachedToday) {
-                notifiedGoalReachedToday = true;
-                maybeNotify("Target reached", "You've reached your active-hours target. You can leave.");
-            }
+            if (!notifiedGoalReachedToday) { notifiedGoalReachedToday = true; maybeNotify("Target reached", "You've reached your active-hours target. You can leave."); }
         } else {
-            const s = Math.floor(remMs / 1000);
-            const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+            const s = Math.floor(remMs / 1000), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
             const left = h > 0 ? `${h}h ${m}m` : `${m}m`;
-            swapText(countdown, currentState === "ON_BREAK" ? `${left} to go, paused` : `${left} to go`);
-            if (remMs <= 15 * 60 * 1000 && !notified15MinToday) {
-                notified15MinToday = true;
-                maybeNotify("15 minutes left", "You're 15 minutes from your active-hours target.");
-            }
+            swapText(countdown, currentState === "ON_BREAK" ? `${left} to go, paused for break` : `${left} to go`);
+            if (remMs <= 15 * 60 * 1000 && !notified15MinToday) { notified15MinToday = true; maybeNotify("15 minutes left", "You're 15 minutes from your active-hours target."); }
         }
     }
 
@@ -1646,14 +1337,9 @@
             accumulatedActiveMs = 0; accumulatedBreakMs = 0; lastStateChangeTime = null;
             lastScrapedAt = null; isManualOverride = false;
             currentSavedDate = today;
-            notified15MinToday = false;
-            notifiedGoalReachedToday = false;
-            wasReached = null;
+            notified15MinToday = false; notifiedGoalReachedToday = false;
             plannedBreakMin = 0; syncChips();
-            renderSwipes(null);
-            setToday();
-            loadHistory();
-            loadWeekSummary();
+            renderSwipes(null); setToday(); loadHistory(); loadWeekSummary();
         }
     }
 
