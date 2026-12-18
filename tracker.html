@@ -586,7 +586,10 @@
 
     let toastTimer = null;
     function toast(msg) {
-        const t = $('toast');
+        const t = $('toast'), dlg = $('settingsDrawer');
+        // An open dialog covers everything else on the page, so show the message inside it.
+        const home = dlg.open ? dlg : document.body;
+        if (t.parentNode !== home) home.appendChild(t);
         t.innerText = msg;
         t.classList.remove('show'); void t.offsetWidth; t.classList.add('show');
         clearTimeout(toastTimer);
@@ -633,6 +636,7 @@
             plannedBreakMin = plannedBreakMin === m ? 0 : m;
             syncChips(); updateUI();
         });
+        $('settingsDrawer').addEventListener('close', () => document.body.appendChild($('toast')));
         $('settingsDrawer').addEventListener('click', e => { if (e.target === $('settingsDrawer')) closeSettings(); });
     }
     function syncChips() { document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(parseInt(c.dataset.min, 10) === plannedBreakMin))); }
@@ -1161,12 +1165,22 @@
     async function saveTargets() {
         const activeVal = parseFloat($('inputTargetHours').value), standardVal = parseFloat($('inputStandardShiftHours').value);
         if (isNaN(activeVal) || activeVal <= 0 || isNaN(standardVal) || standardVal <= 0) { toast("Enter a number of hours in both fields."); return; }
-        const error = DEMO ? null : (await sb.from('profiles').update({ target_hours: activeVal, standard_shift_hours: standardVal }).eq('id', currentUser.id)).error;
-        if (!error) {
-            targetActiveMinutes = activeVal * 60; standardShiftHours = standardVal;
-            $('targetLabel').innerText = fmtTarget(activeVal);
-            updateUI(); loadWeekSummary(); toast("Targets saved");
-        } else toast("Couldn't save your targets. Try again.");
+        if (activeVal > 16 || standardVal > 16) { toast("Both fields need to be 16 hours or less."); return; }
+        // .select() returns the saved row, so a save that changed nothing is not reported as a success.
+        const save = async v => DEMO ? { data: [v] } : await sb.from('profiles').update(v).eq('id', currentUser.id).select('id');
+        const ok = res => !res.error && res.data && res.data.length > 0;
+        let shiftSaved = true, res = await save({ target_hours: activeVal, standard_shift_hours: standardVal });
+        if (res.error && /standard_shift_hours/.test(res.error.message || '')) {
+            // The shift length column isn't in the database yet. Don't lose the active target because of it.
+            shiftSaved = false;
+            res = await save({ target_hours: activeVal });
+        }
+        if (!ok(res)) { toast("Couldn't save your targets. Check your connection and try again."); return; }
+        targetActiveMinutes = activeVal * 60;
+        if (shiftSaved) standardShiftHours = standardVal; else $('inputStandardShiftHours').value = standardShiftHours;
+        $('targetLabel').innerText = fmtTarget(activeVal);
+        updateUI(); loadWeekSummary();
+        toast(shiftSaved ? "Targets saved" : "Active target saved. Shift length can't be saved until the database is updated.");
     }
 
     // ------------------------------------------------------------------
