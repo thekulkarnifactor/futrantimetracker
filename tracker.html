@@ -137,16 +137,36 @@
 
         /* shift strip: arrival on the left, leave time on the right */
         .strip-wrap { margin: 22px 0 0; }
-        .strip { position: relative; height: 22px; border-radius: 4px; background: var(--board-2); box-shadow: inset 0 0 0 1px var(--board-edge); overflow: hidden; }
-        .strip i { position: absolute; top: 0; bottom: 0; left: 0; width: 0; transition: left .9s cubic-bezier(.2,.7,.2,1), width .9s cubic-bezier(.2,.7,.2,1); }
+        /* route line: breaks are halts on the way, like a flight to Taiwan stopping at Hong Kong */
+        .strip { position: absolute; left: 0; right: 0; top: 50%; height: 4px; margin-top: -2px; border-radius: 2px; background: repeating-linear-gradient(90deg, #5A5E64 0 5px, transparent 5px 11px); }
+        .strip i { position: absolute; top: 0; bottom: 0; left: 0; width: 0; border-radius: 2px; transition: width .9s cubic-bezier(.2,.7,.2,1); }
         #segActive { background: var(--b-green); }
-        #segBreak { background: var(--yellow); }
-        #segGhost { background: repeating-linear-gradient(-45deg, var(--yellow) 0 4px, transparent 4px 9px); opacity: .7; }
-        #stripTicks span { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(0,0,0,.45); }
-        #nowMark { position: absolute; top: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; transition: left .9s cubic-bezier(.2,.7,.2,1); pointer-events: auto; }
+        .strip::before, .strip::after { content: ''; position: absolute; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; z-index: 1; }
+        .strip::before { left: -2px; background: var(--b-green); }
+        .strip::after { right: -2px; background: #0A0A0B; box-shadow: inset 0 0 0 3px #8B8F95; }
+        .board[data-state="ns"] .strip::before { background: #8B8F95; }
+        .board[data-state="go"] .strip::after { box-shadow: inset 0 0 0 3px var(--b-green); }
+        .board[data-state="done"] .strip::after { box-shadow: inset 0 0 0 3px var(--b-blue); }
+        #stripTicks { position: absolute; inset: 0; list-style: none; }
+        .halt { position: absolute; top: 50%; height: 20px; min-width: 20px; transform: translate(-50%, -50%); transition: left .9s cubic-bezier(.2,.7,.2,1), width .9s cubic-bezier(.2,.7,.2,1); }
+        .halt button { position: absolute; inset: 0; width: 100%; padding: 0; border: 4px solid var(--yellow); border-radius: 10px; background: #0A0A0B; cursor: pointer; }
+        .halt button::after { content: ''; position: absolute; inset: -14px -6px; }
+        .halt.open button { background: var(--yellow); }
+        .halt.plan button { border: 2px dashed var(--yellow); }
+        .halt-lbl { position: absolute; left: 50%; top: 28px; transform: translateX(calc(-50% + var(--nudge, 0px))); padding: 0 3px; font-size: 12.5px; line-height: 1.25; text-align: center; white-space: nowrap; color: var(--b-ink-2); pointer-events: none; }
+        .halt-lbl b { display: block; color: var(--yellow); font-weight: 650; font-stretch: 85%; }
+        .halt-lbl .when { display: none; }
+        .halt.up .halt-lbl { top: auto; bottom: 28px; }
+        .halt.tight .halt-lbl { visibility: hidden; }
+        .halt:hover, .halt:focus-within { z-index: 3; }
+        .halt:hover .halt-lbl, .halt:focus-within .halt-lbl { visibility: visible; z-index: 3; transform: translateX(calc(-50% + var(--nudge-open, 0px))); padding: 3px 8px; border-radius: 5px; background: #26272A; color: var(--b-ink); }
+        .halt:hover .when, .halt:focus-within .when { display: block; }
+        #nowMark { position: absolute; top: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; transition: left .9s cubic-bezier(.2,.7,.2,1); pointer-events: none; z-index: 2; }
         #nowMark svg { display: block; width: 100%; height: 100%; transform: rotate(90deg); fill: #F3F0E6; stroke: #0A0A0B; stroke-width: 1.3; stroke-linejoin: round; paint-order: stroke; filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
         .board[data-state="done"] #nowMark svg { transform: rotate(90deg) translateY(0); fill: var(--b-blue); }
-        .strip-outer { position: relative; }
+        .strip-outer { position: relative; height: 34px; margin-bottom: 8px; transition: margin .3s; }
+        .strip-outer.has-down { margin-bottom: 46px; }
+        .strip-outer.has-up { margin-top: 54px; }
         .strip-ends { display: flex; justify-content: space-between; margin-top: 12px; font-size: 13px; color: var(--b-ink-2); }
         .remarks-key { margin-top: 6px; font-size: 12.5px; color: var(--b-ink-2); }
         .remarks-key b { color: var(--b-ink); font-weight: 600; }
@@ -154,9 +174,10 @@
         .key { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 10px; font-size: 12.5px; color: var(--b-ink-2); }
         .key li { display: inline-flex; align-items: center; gap: 6px; }
         .key .sw { width: 12px; height: 8px; border-radius: 2px; }
-        .sw.a { background: var(--b-green); } .sw.b { background: var(--yellow); }
-        .sw.g { background: repeating-linear-gradient(-45deg, var(--yellow) 0 3px, transparent 3px 6px); }
-        .sw.t { background: var(--board-2); box-shadow: inset 0 0 0 1px var(--board-edge); }
+        .sw.a { background: var(--b-green); } .key .sw.b { width: 16px; height: 12px; border-radius: 6px; border: 3px solid var(--yellow); }
+        .key .sw.g { width: 16px; height: 12px; border-radius: 6px; border: 2px dashed var(--yellow); }
+        .key .sw.a, .key .sw.t { width: 16px; height: 4px; }
+        .sw.t { background: repeating-linear-gradient(90deg, #5A5E64 0 4px, transparent 4px 6px); }
         .sw.n { background: none; width: 14px; height: 14px; }
         .sw.n svg { width: 14px; height: 14px; transform: rotate(90deg); fill: #F3F0E6; }
 
@@ -361,16 +382,16 @@
             <div class="strip-wrap">
                 <div class="strip-outer">
                     <div class="strip" id="strip" role="img" aria-label="Today's shift so far">
-                        <div id="stripTicks"></div>
-                        <i id="segActive"></i><i id="segBreak"></i><i id="segGhost"></i>
+                        <i id="segActive"></i>
                     </div>
+                    <ol id="stripTicks" aria-label="Halts (breaks) today"></ol>
                     <span id="nowMark" style="left:0" title="Now"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></span>
                 </div>
-                <div class="strip-ends"><span>Arrived <b id="stripStart">--:--</b></span><span>Leave <b id="stripEnd">--:--</b></span></div>
-                <ul class="key" aria-label="How to read the bar">
+                <div class="strip-ends"><span>Arrived <b id="stripStart">--:--</b></span><span><span id="stripEndCap">Leave</span> <b id="stripEnd">--:--</b></span></div>
+                <ul class="key" aria-label="How to read the route">
                     <li><i class="sw a"></i>Active</li>
-                    <li><i class="sw b"></i>Breaks</li>
-                    <li><i class="sw g"></i>Planned break</li>
+                    <li><i class="sw b"></i>Halt (a break)</li>
+                    <li><i class="sw g"></i>Planned halt</li>
                     <li><i class="sw t"></i>Still to go</li>
                     <li><i class="sw n"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></i>You are here</li>
                 </ul>
@@ -724,29 +745,112 @@
     function syncChips() { document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(parseInt(c.dataset.min, 10) === plannedBreakMin))); }
 
     // ------------------------------------------------------------------
-    // Shift strip: the bar runs from arrival to today's leave time.
+    // Shift route: a line from arrival to today's leave time, drawn to
+    // clock scale. Every break is a halt at the time it happened.
     // ------------------------------------------------------------------
-    let lastTickKey = '';
-    function renderDial(activeMs, breakMs, spanMs, ghostMs = 0) {
-        const span = Math.max(spanMs + ghostMs, 3600000);
-        const a = Math.min(1, Math.max(0, activeMs / span));
-        const b = Math.min(1 - a, Math.max(0, breakMs / span));
-        const g = Math.min(1 - a - b, Math.max(0, ghostMs / span));
-        const pc = v => (v * 100).toFixed(2) + '%';
-        $('segActive').style.width = pc(a);
-        $('segBreak').style.left = pc(a);   $('segBreak').style.width = pc(b);
-        $('segGhost').style.left = pc(a + b); $('segGhost').style.width = pc(g);
-        $('nowMark').style.left = pc(a + b);
-        const n = Math.floor(span / 3600000), key = `${n}:${Math.round(span / 60000)}`;
-        if (key !== lastTickKey) {
-            lastTickKey = key;
-            let t = '';
-            for (let i = 1; i <= n; i++) { const x = i * 3600000 / span; if (x < 0.995) t += `<span style="left:${(x * 100).toFixed(2)}%"></span>`; }
-            $('stripTicks').innerHTML = t;
-        }
-        $('strip').setAttribute('aria-label', `${fmtHM(activeMs / 60000)} active and ${fmtHM(breakMs / 60000)} in breaks so far`);
+    let todaySwipes = [];
+    // Breaks punched here aren't in the greytHR swipe list, so this browser remembers them.
+    const punchKey = () => `${currentUser ? currentUser.id : ''}|${currentSavedDate}`;
+    let punchMem = null;
+    function getPunches() {
+        if (!punchMem) { try { punchMem = JSON.parse(localStorage.getItem('haltPunches')); } catch {} }
+        if (!punchMem || punchMem.key !== punchKey()) punchMem = { key: punchKey(), skipSwipes: false, list: [] };
+        return punchMem;
     }
-    function setStripEnds(start, end) { swapText($('stripStart'), start); swapText($('stripEnd'), end); }
+    function savePunches(p) { punchMem = p; if (!DEMO) { try { localStorage.setItem('haltPunches', JSON.stringify(p)); } catch {} } }
+    function notePunch(type, when) { const p = getPunches(); p.list.push({ type, t: +when }); savePunches(p); }
+    function resetPunches() { savePunches({ key: punchKey(), skipSwipes: true, list: [] }); }
+
+    // Taking over from auto-sync: greytHR's swipes already cover anything punched here earlier.
+    function goManual() { if (!isManualOverride) savePunches({ key: punchKey(), skipSwipes: false, list: [] }); isManualOverride = true; }
+
+    // Returns [{ s, e, open, rough }] in ms. The total always follows the tracked break time.
+    function getHalts(endT, breakMs) {
+        const first = +new Date(firstInTime), SLACK = 120000;
+        const lsc = lastStateChangeTime ? +new Date(lastStateChangeTime) : endT;
+        const mem = isManualOverride ? getPunches() : { skipSwipes: false, list: [] };
+        const ev = (mem.skipSwipes ? [] : todaySwipes).map(x => ({ type: x.type, t: +(clockToDate(x.time) || NaN) }))
+            .concat(mem.list).filter(x => x.t >= first - 1000 && x.t <= endT).sort((x, y) => x.t - y.t);
+        let halts = [], prev = null;
+        for (const x of ev) {
+            // OUT to IN is a break. IN to IN means a missed OUT, which greytHR counts as a break too.
+            if (prev && x.type === 'IN') halts.push({ s: prev.t, e: x.t });
+            if (!(prev && prev.type === 'OUT' && x.type === 'OUT')) prev = x;
+        }
+        const away = currentState === 'ON_BREAK';
+        if (prev && prev.type === 'OUT' && (away || (currentState === 'COMPLETED' && endT - prev.t > 1000))) halts.push({ s: prev.t, e: endT, open: away });
+        else if (away && lsc < endT) halts.push({ s: Math.max(first, lsc), e: endT, open: true });
+        const sum = () => halts.reduce((t, h) => t + h.e - h.s, 0);
+        if (sum() > breakMs + SLACK) halts = halts.filter(h => h.open && h.e - h.s <= breakMs + SLACK);
+        const left = breakMs - sum();
+        if (left > (halts.length ? SLACK : 30000)) {
+            // Break time with no known clock times, e.g. after "Fix today's times": one halt before the last change.
+            let e = Math.min(lsc, endT);
+            for (const h of [...halts].reverse()) if (e > h.s && e - left < h.e) e = h.s;
+            const s = Math.max(first, e - left);
+            halts.push({ s, e: Math.min(endT, s + left), rough: true });
+        }
+        return halts.sort((x, y) => x.s - y.s);
+    }
+
+    function renderDial(activeMs, breakMs, spanMs, ghostMs = 0) {
+        const started = firstInTime && currentState !== 'NOT_STARTED', done = currentState === 'COMPLETED';
+        const first = started ? +new Date(firstInTime) : 0;
+        const endT = !started ? 0 : done ? +new Date(lastStateChangeTime || Date.now()) : Date.now();
+        const gone = Math.max(0, endT - first);
+        const span = done ? Math.max(gone, 60000) : Math.max(spanMs, gone, 3600000) + ghostMs;
+        const at = t => Math.min(1, Math.max(0, (t - first) / span)), pc = v => (v * 100).toFixed(2) + '%';
+        $('segActive').style.width = $('nowMark').style.left = pc(Math.min(1, gone / span));
+
+        const halts = started ? getHalts(endT, breakMs) : [];
+        if (started && ghostMs && !done) halts.push({ s: endT, e: endT + ghostMs, plan: true });
+        const host = $('stripTicks');
+        while (host.children.length > halts.length) host.lastChild.remove();
+        while (host.children.length < halts.length) {
+            const li = document.createElement('li');
+            li.innerHTML = '<button type="button"></button><span class="halt-lbl" aria-hidden="true"><b></b><span class="len"></span><span class="when"></span></span>';
+            host.appendChild(li);
+        }
+        let n = 0;
+        halts.forEach((h, i) => {
+            const li = host.children[i], a = at(h.s), b = at(h.e), min = Math.floor((h.e - h.s) / 60000);
+            const name = h.plan ? 'Planned' : h.rough ? 'Breaks' : `Halt ${++n}`;
+            const len = min < 1 ? 'under 1 min' : fmtB(min);
+            const when = h.plan ? 'if you leave now' : h.rough ? 'exact times not known' : h.open ? `since ${fmtTime(h.s)}` : `${fmtTime(h.s)} to ${fmtTime(h.e)}`;
+            li.className = 'halt' + (h.open ? ' open' : '') + (h.plan ? ' plan' : '');
+            li.style.left = pc((a + b) / 2); li.style.width = pc(b - a);
+            swapText(li.querySelector('b'), name); swapText(li.querySelector('.len'), len); swapText(li.querySelector('.when'), when);
+            const full = `${name}, ${len}, ${when}`, btn = li.firstChild;
+            if (btn.getAttribute('aria-label') !== full) btn.setAttribute('aria-label', full);
+            li._mid = (a + b) / 2;
+        });
+        placeHaltLabels(host);
+        const c = halts.filter(h => !h.plan).length;
+        $('strip').setAttribute('aria-label', `${fmtHM(activeMs / 60000)} active and ${fmtHM(breakMs / 60000)} in breaks so far${c ? `, ${c} ${c === 1 ? 'halt' : 'halts'}` : ''}`);
+    }
+    // Labels go under the line, then above it. If neither has room, tap or hover the halt to read it.
+    function placeHaltLabels(host) {
+        const W = host.clientWidth, lanes = { down: [], up: [] };
+        if (!W) return;
+        const items = [...host.children].map(li => {
+            const w = Math.max(li.querySelector('b').offsetWidth, li.querySelector('.len').offsetWidth, 58), mid = li._mid * W;
+            const x = Math.min(W - w / 2 + 8, Math.max(w / 2 - 8, mid));
+            return { li, w, x, mid };
+        });
+        for (const it of items) {
+            const free = lane => lanes[lane].every(o => Math.abs(o.x - it.x) >= (o.w + it.w) / 2 + 6);
+            const lane = free('down') ? 'down' : free('up') ? 'up' : null;
+            if (lane) lanes[lane].push(it);
+            it.li.classList.toggle('up', lane === 'up');
+            it.li.classList.toggle('tight', !lane);
+            it.li.style.setProperty('--nudge', (it.x - it.mid).toFixed(1) + 'px');
+            const open = Math.min(W - 72, Math.max(72, it.mid)); // the opened label is wider
+            it.li.style.setProperty('--nudge-open', (open - it.mid).toFixed(1) + 'px');
+        }
+        host.parentNode.classList.toggle('has-down', lanes.down.length > 0);
+        host.parentNode.classList.toggle('has-up', lanes.up.length > 0);
+    }
+    function setStripEnds(start, end) { swapText($('stripEndCap'), currentState === 'COMPLETED' ? 'Left' : 'Leave'); swapText($('stripStart'), start); swapText($('stripEnd'), end); }
 
     // ------------------------------------------------------------------
     // Init
@@ -821,14 +925,14 @@
         const now = new Date(), at = (h, m) => { const d = new Date(now); d.setHours(h, m, 0, 0); return d; };
         let start = at(9, 48);
         if (start > now) start = new Date(now.getTime() - 4.5 * 3600000);
-        const elapsed = now - start, brk = Math.min(32 * 60000, elapsed * 0.12);
+        const elapsed = now - start, hms = d => d.toTimeString().slice(0, 8);
+        const demoHalts = [[.2, 12], [.48, 38], [.8, 9]].map(([f, m]) => { const s = +start + elapsed * f; return [new Date(s), new Date(s + Math.min(m * 60000, elapsed * m / 600))]; });
+        const brk = demoHalts.reduce((t, [s, e]) => t + (e - s), 0);
         firstInTime = start; accumulatedBreakMs = brk; accumulatedActiveMs = elapsed - brk - 60000;
         lastScrapedAt = new Date(now.getTime() - 60000); lastStateChangeTime = lastScrapedAt;
         currentState = 'ACTIVE'; isManualOverride = false;
-        const outAt = new Date(start.getTime() + (elapsed - brk) * 0.55), backAt = new Date(outAt.getTime() + brk);
-        const hms = d => d.toTimeString().slice(0, 8);
-        demoLog = { is_manual_override: false, last_in_str: hms(backAt), last_out_str: hms(outAt), missed_out_count: 0,
-            swipes: [{ type: 'IN', time: hms(start) }, { type: 'OUT', time: hms(outAt) }, { type: 'IN', time: hms(backAt) }] };
+        demoLog = { is_manual_override: false, last_in_str: hms(demoHalts[2][1]), last_out_str: hms(demoHalts[2][0]), missed_out_count: 0,
+            swipes: [{ type: 'IN', time: hms(start) }, ...demoHalts.flatMap(([s, e]) => [{ type: 'OUT', time: hms(s) }, { type: 'IN', time: hms(e) }])] };
         const sample = [7.4, 6.6, 7.1, 7.9, 5.2, 0, 0], states = ['COMPLETED'];
         const mon = getMondayOfWeek(now);
         for (let i = 0; i < 7; i++) {
@@ -1006,6 +1110,7 @@
         const lastOut = log && log.last_out_str && log.last_out_str !== '--:--' ? clockToDate(log.last_out_str) : null;
         swapText($('lblLastIn'), lastIn ? fmtTime(lastIn) : '--:--');
         const swipes = (log && Array.isArray(log.swipes)) ? log.swipes : [];
+        todaySwipes = swipes;
         let outText = '--:--';
         if (lastOut) outText = fmtTime(lastOut);
         else if (log && !log.is_manual_override && (swipes.length || lastIn)) outText = 'No OUT yet';
@@ -1070,27 +1175,30 @@
         const now = new Date();
         isManualOverride = true;
         firstInTime = now; lastStateChangeTime = now; lastScrapedAt = now; currentState = "ACTIVE";
+        resetPunches(); notePunch('IN', now);
         updateUI(); saveToCloud();
     }
     function goBreak() {
         const now = new Date();
-        isManualOverride = true;
+        goManual();
         if (lastScrapedAt) accumulatedActiveMs += (now - lastScrapedAt);
         lastStateChangeTime = now; lastScrapedAt = now; currentState = "ON_BREAK";
+        notePunch('OUT', now);
         plannedBreakMin = 0; syncChips();
         updateUI(); saveToCloud();
     }
     function returnBreak() {
         const now = new Date();
-        isManualOverride = true;
+        goManual();
         if (lastScrapedAt) accumulatedBreakMs += (now - lastScrapedAt);
         lastStateChangeTime = now; lastScrapedAt = now; currentState = "ACTIVE";
+        notePunch('IN', now);
         updateUI(); saveToCloud();
     }
     function logOff() {
         if (!confirm("End your day now?")) return;
         const now = new Date();
-        isManualOverride = true;
+        goManual();
         if (lastScrapedAt) {
             if      (currentState === "ACTIVE")   accumulatedActiveMs += (now - lastScrapedAt);
             else if (currentState === "ON_BREAK") accumulatedBreakMs  += (now - lastScrapedAt);
@@ -1122,6 +1230,7 @@
         accumulatedActiveMs = Math.round(activeHrs * 3600 * 1000);
         accumulatedBreakMs = Math.max(0, (lastStateChangeTime - firstInTime) - accumulatedActiveMs);
         currentState = "ACTIVE";
+        resetPunches();
         updateUI(); saveToCloud(); closeSettings();
     }
     // Accepts what people copy from the portal: 01:47, 1:47:30, 1h 47m, 107m, 1.78
