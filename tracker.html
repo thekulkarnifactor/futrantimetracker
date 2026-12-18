@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Shift Tracker">
-    <meta name="theme-color" content="#0A0A0B">
+    <meta name="theme-color" content="#171113">
     <title>Shift Tracker</title>
     <script>
         // Dark by default. Apply the saved theme before first paint so there's no flash.
@@ -17,44 +17,34 @@
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..700&display=swap" rel="stylesheet">
     <style>
         /* ------------------------------------------------------------------
-           Design notes: "departure board"
-           The page answers one question: when can I leave? That answer sits
-           on a dark platform board in amber LED dot-matrix, the way station
-           boards show departures. Everything else is quiet concrete-grey
-           panels. Status colours borrow from railway signals and never
-           change meaning: green = active, signage yellow = break,
-           route blue = day ended, red = stop / problem.
-           Motion budget: the board lights up column by column when its
-           text changes, and punch buttons spark when pressed. Nothing else
-           moves on its own.
+           Design notes: "garnet ticket"
+           The page is a printed boarding pass for the working day. Arrival is
+           the origin, leave time the destination, and every break is a layover.
+           The ticket is white paper in both themes; only the page around it
+           changes. Garnet = the journey, gold = layovers, and nothing else
+           uses gold on the ticket.
         ------------------------------------------------------------------- */
         :root {
-            --concrete: #D9DBD4; --panel: #EEEFEA; --panel-2: #E3E5DE; --ink: #16191B; --ink-2: #575D57; --rule: #C4C7BF;
-            --board: #141619; --board-2: #1D2024; --board-edge: #2E3236; --b-ink: #ECE8DC; --b-ink-2: #9A968B;
-            --led: #FFD200; --sign: #FFD200;
-            --green: #1E7F4F; --on-green: #FFFFFF; --b-green: #43C083;
-            --yellow: #F2C200; --on-yellow: #16191B;
-            --blue: #1F5FAF; --b-blue: #7FAEEB;
-            --red: #C62E2E; --on-red: #FFFFFF;
-            --t-green: #D2E7D9; --t-yellow: #F5E6A3; --t-blue: #D4E0F1; --t-red: #F3D3D1; --t-slate: #DCDED8;
-            --focus: #1F5FAF;
-            color-scheme: light;
+            --garnet: #7C1228; --gold: #C2924A; --gold-ink: #80581B; --sand: #E9C98F;
+            --paper: #FFFFFF; --p-ink: #1E1719; --p-ink-2: #665B5D; --p-rule: #E2DAD6; --p-off: #D5CCC9; --day-head: #E2D5D0;
+            --concrete: #F1ECEA; --panel: #FFFFFF; --panel-2: #E6DEDB; --ink: #1E1719; --ink-2: #665B5D; --rule: #CFC4C1;
+            --cta: #7C1228; --cta-ink: #FFFFFF;
+            --board: #2A1F22; --board-edge: #4C4043; --b-ink: #F5EFEC; --led: #C2924A;
+            --green: #1E7F4F; --yellow: #E9C98F; --on-yellow: #1E1719; --red: #B3261E;
+            --t-green: #D9E9DF; --t-yellow: #F3E3C3; --t-red: #F6DAD7;
+            --focus: #7C1228; color-scheme: light;
         }
         @media (prefers-color-scheme: dark) {
             :root:not([data-theme="light"]) {
-                --concrete: #101113; --panel: #18191C; --panel-2: #212327; --ink: #ECEBE6; --ink-2: #9EA19A; --rule: #2C2E33;
-                --board: #0A0A0B; --board-2: #17191C; --board-edge: #2E3035;
-                --green: #3FB57A; --on-green: #06190F; --blue: #78A7E8; --red: #EE6B66; --on-red: #210606;
-                --t-green: #173426; --t-yellow: #3A3210; --t-blue: #182A44; --t-red: #3D1A19; --t-slate: #2E3236;
-                --focus: #78A7E8; color-scheme: dark;
+                --concrete: #171113; --panel: #221A1D; --panel-2: #2E2427; --ink: #F5EFEC; --ink-2: #B9ABAD; --rule: #4C4043;
+                --day-head: #EFE7E3; --cta: #E9C98F; --cta-ink: #1E1719; --green: #5CC995; --red: #F08A85;
+                --t-green: #1D3A2C; --t-yellow: #43341C; --t-red: #46201F; --focus: #E9C98F; color-scheme: dark;
             }
         }
         :root[data-theme="dark"] {
-            --concrete: #101113; --panel: #18191C; --panel-2: #212327; --ink: #ECEBE6; --ink-2: #9EA19A; --rule: #2C2E33;
-            --board: #0A0A0B; --board-2: #17191C; --board-edge: #2E3035;
-            --green: #3FB57A; --on-green: #06190F; --blue: #78A7E8; --red: #EE6B66; --on-red: #210606;
-            --t-green: #173426; --t-yellow: #3A3210; --t-blue: #182A44; --t-red: #3D1A19; --t-slate: #2E3236;
-            --focus: #78A7E8; color-scheme: dark;
+            --concrete: #171113; --panel: #221A1D; --panel-2: #2E2427; --ink: #F5EFEC; --ink-2: #B9ABAD; --rule: #4C4043;
+            --day-head: #EFE7E3; --cta: #E9C98F; --cta-ink: #1E1719; --green: #5CC995; --red: #F08A85;
+            --t-green: #1D3A2C; --t-yellow: #43341C; --t-red: #46201F; --focus: #E9C98F; color-scheme: dark;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -71,129 +61,126 @@
         button { font-family: inherit; }
         :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
-        .shell { max-width: 1240px; margin: 0 auto; padding: 0 16px; }
+        .shell { max-width: 1192px; margin: 0 auto; padding: 0 16px; }
 
         /* ---- top bar ---- */
-        .bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 0 12px; }
-        .who { display: flex; align-items: center; gap: 12px; min-width: 0; }
-        .mark { flex: none; width: 40px; height: 40px; border-radius: 8px; background: var(--board); color: var(--led); display: grid; place-items: center; font-weight: 700; font-size: 18px; font-stretch: 75%; }
-        .who-name { font-weight: 600; font-size: 15px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .who-role { font-size: 13px; color: var(--ink-2); line-height: 1.2; }
-        .bar-actions { display: flex; gap: 6px; flex: none; }
-        .pill { min-height: 38px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--rule); background: transparent; color: var(--ink); font-weight: 500; font-size: 14px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; transition: background .15s, border-color .15s; }
-        .pill:hover { background: var(--panel); border-color: var(--ink-2); }
-        .pill.solid { background: var(--ink); color: var(--concrete); border-color: var(--ink); }
-        @media (max-width: 480px) { .who > div:last-child { display: none; } .pill { padding: 0 11px; } }
+        .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; padding: 18px 0; }
+        .brand { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px; min-width: 0; }
+        .brand b { font-weight: 600; font-size: 17px; }
+        .bar-actions { display: flex; gap: 8px; flex: none; }
+        .pill { min-height: 44px; padding: 0 14px; border-radius: 6px; border: 1px solid var(--rule); background: transparent; color: var(--ink); font-weight: 600; font-size: 15px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; transition: background .15s, border-color .15s; }
+        .pill:hover { border-color: var(--ink-2); }
 
-        .blocked { display: none; margin: 0 0 12px; padding: 12px 14px; border-radius: 8px; background: var(--t-red); border-left: 4px solid var(--red); font-size: 14px; }
+        .blocked { display: none; margin: 0 0 12px; padding: 12px 14px; border-radius: 6px; background: var(--t-red); font-size: 14px; }
 
-        /* ================= the board (airport departures) ================= */
-        .board {
-            --st: var(--b-ink-2);
-            position: relative; color: var(--b-ink);
-            background: #0A0A0B; border-radius: 12px; overflow: hidden;
-            box-shadow: inset 0 0 0 1px var(--board-edge);
-        }
-        .board[data-state="active"], .board[data-state="go"] { --st: var(--b-green); }
-        .board[data-state="break"] { --st: var(--sign); }
-        .board[data-state="done"]  { --st: var(--b-blue); }
-        .board-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 20px; background: var(--sign); color: #111; }
-        .bh-title { display: flex; align-items: center; gap: 12px; min-width: 0; }
-        .bh-title svg { width: 30px; height: 30px; flex: none; }
-        .bh-name { font-weight: 800; font-stretch: 68%; font-size: 26px; line-height: 1; }
-        .bh-sub { font-size: 13px; font-weight: 500; line-height: 1.3; }
-        @media (max-width: 560px) { .bh-target { display: none; } .bh-name { font-size: 22px; } }
-        .bh-clock { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; flex: none; }
-        .bh-clock .flaps { --fs: 22px; }
-        .board-body { padding: 4px 20px 20px; }
+        /* ================= the ticket ================= */
+        .ticket { --focus: var(--garnet); display: flex; flex-direction: column; background: var(--paper); color: var(--p-ink); border-radius: 12px; overflow: hidden; }
+        .band { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 64px; padding: 0 20px; background: var(--garnet); color: #FFFFFF; }
+        .band h1 { font-size: 20px; font-weight: 700; font-stretch: 85%; line-height: 1.2; }
+        .band > * { position: relative; }
+        .band svg { display: none; position: absolute; left: 24%; top: 0; width: 60%; height: 100%; fill: none; stroke: #F3C9A0; stroke-opacity: .45; -webkit-mask-image: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent); mask-image: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent); }
+        #statusBadge { padding: 4px 0; border-radius: 5px; font-weight: 600; font-size: 17px; color: var(--sand); }
+        .ticket[data-state="break"] #statusBadge { padding: 4px 12px; background: var(--sand); color: var(--p-ink); }
+        .ticket[data-state="go"] #statusBadge { padding: 4px 12px; background: #FFFFFF; color: var(--garnet); }
+        .t-main { min-width: 0; }
+        .t-body { padding: 18px 20px 16px; }
+        .fld { min-width: 0; }
+        .fld dt { font-size: 14px; line-height: 1.4; color: var(--p-ink-2); }
+        .fld dd { font-size: 18px; font-weight: 600; font-stretch: 85%; line-height: 1.3; white-space: nowrap; }
+        .fld.gold dd { color: var(--gold-ink); }
+        .fields { display: grid; grid-template-columns: repeat(2, auto); justify-content: space-between; gap: 12px 24px; }
+        .fields.foot { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); justify-content: normal; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--p-rule); }
 
-        .fids-row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 28px; margin-top: 16px; }
-        .fids-label { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; font-size: 13px; font-weight: 600; font-stretch: 85%; color: var(--sign); }
-        .readout-btn { display: block; padding: 6px; margin: -6px; background: transparent; border: 0; border-radius: 8px; color: inherit; text-align: left; cursor: pointer; }
-        .cap-hint { font-weight: 500; color: var(--b-ink-2); opacity: 0; transition: opacity .2s; }
-        .readout-btn:hover .cap-hint { opacity: 1; }
-        @media (hover: none) { .cap-hint { opacity: .85; } }
-        .timeline { display: flex; align-items: flex-end; gap: 10px; }
-        #timeBanner { --fs: clamp(50px, 10vw, 104px); }
-        #timeSuffix { --fs: clamp(22px, 3.6vw, 34px); }
-        #statusBadge { --fs: clamp(20px, 2.6vw, 26px); }
-        #statusBadge.blink { animation: blink 1.1s steps(2, jump-none) infinite; }
-        @keyframes blink { 50% { opacity: .35; } }
-        .countdown { margin-top: 14px; font-size: clamp(18px, 2.2vw, 22px); font-weight: 700; font-stretch: 75%; color: var(--st); }
+        .journey { display: grid; grid-template-columns: auto auto; justify-content: space-between; align-items: end; gap: 6px 16px; margin: 20px 0 4px; }
+        .tcap { display: block; font-size: 15px; color: var(--p-ink-2); }
+        .tbig { display: block; font-weight: 700; font-stretch: 72%; line-height: 1; letter-spacing: -.01em; white-space: nowrap; }
+        .tbig small { font-size: .4em; letter-spacing: 0; margin-left: .25em; }
+        .from .tbig { font-size: 46px; }
+        .to { text-align: right; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; border-radius: 6px; }
+        .to .tbig { font-size: clamp(60px, 18.5vw, 72px); color: var(--garnet); }
+        .to:hover .tcap { text-decoration: underline; text-underline-offset: 3px; }
+        .route { grid-column: 1 / -1; min-width: 0; }
 
-        /* split-flap tiles */
-        .flaps { --fs: 22px; display: inline-flex; gap: calc(var(--fs) * .07); font-weight: 700; font-stretch: 68%; font-size: var(--fs); line-height: 1; vertical-align: bottom; }
-        .flap { position: relative; flex: none; width: calc(var(--fs) * .8); height: calc(var(--fs) * 1.3); border-radius: calc(var(--fs) * .07 + 1px); color: var(--fc, #F3F0E6); perspective: calc(var(--fs) * 5); box-shadow: 0 1px 0 rgba(0,0,0,.7); }
-        .flap .h { position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; backface-visibility: hidden; }
-        .flap .t { top: 0; background: #26272A; border-radius: inherit; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
-        .flap .b { bottom: 0; background: #1D1E20; border-radius: inherit; border-top-left-radius: 0; border-top-right-radius: 0; }
-        .flap .h span { position: absolute; left: 0; right: 0; height: 200%; font-size: .8em; display: flex; align-items: center; justify-content: center; }
-        .flap .t span { top: 0; } .flap .b span { bottom: 0; }
-        .flap::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; margin-top: -.5px; background: #000; z-index: 3; }
-        .flap .ft { z-index: 2; transform-origin: 50% 100%; animation: ftop 45ms ease-in forwards; }
-        .flap .fb { z-index: 2; transform-origin: 50% 0; transform: rotateX(90deg); animation: fbot 45ms ease-out 45ms forwards; }
-        @keyframes ftop { to { transform: rotateX(-90deg); } }
-        @keyframes fbot { to { transform: rotateX(0deg); } }
-
-        /* shift strip: arrival on the left, leave time on the right */
-        .strip-wrap { margin: 22px 0 0; }
-        /* route line: breaks are layovers on the way, like a flight to Taiwan stopping at Hong Kong */
-        .strip { position: absolute; left: 0; right: 0; top: 50%; height: 4px; margin-top: -2px; border-radius: 2px; background: repeating-linear-gradient(90deg, #5A5E64 0 5px, transparent 5px 11px); }
-        .strip i { position: absolute; top: 0; bottom: 0; left: 0; width: 0; border-radius: 2px; transition: width .9s cubic-bezier(.2,.7,.2,1); }
-        #segActive { background: var(--b-green); }
-        .strip::before, .strip::after { content: ''; position: absolute; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; z-index: 1; }
-        .strip::before { left: -2px; background: var(--b-green); }
-        .strip::after { right: -2px; background: #0A0A0B; box-shadow: inset 0 0 0 3px #8B8F95; }
-        .board[data-state="ns"] .strip::before { background: #8B8F95; }
-        .board[data-state="go"] .strip::after { box-shadow: inset 0 0 0 3px var(--b-green); }
-        .board[data-state="done"] .strip::after { box-shadow: inset 0 0 0 3px var(--b-blue); }
+        .strip-outer { position: relative; height: 34px; margin: 0 6px; }
+        .strip { position: absolute; left: 0; right: 0; top: 50%; height: 3px; margin-top: -1.5px; background: radial-gradient(circle at 1.5px 50%, #A89C9C 1.2px, transparent 1.4px) 0 50% / 6px 3px repeat-x; }
+        .strip i { position: absolute; top: 0; bottom: 0; left: 0; width: 0; background: var(--garnet); transition: width .9s cubic-bezier(.2,.7,.2,1); }
         #stripTicks { position: absolute; inset: 0; list-style: none; }
-        .halt { position: absolute; top: 50%; height: 20px; min-width: 20px; transform: translate(-50%, -50%); transition: left .9s cubic-bezier(.2,.7,.2,1), width .9s cubic-bezier(.2,.7,.2,1); }
-        .halt button { position: absolute; inset: 0; width: 100%; padding: 0; border: 4px solid var(--yellow); border-radius: 10px; background: #0A0A0B; cursor: pointer; }
-        .halt button::after { content: ''; position: absolute; inset: -14px -6px; }
-        .halt.open button { background: var(--yellow); }
-        .halt.plan button { border: 2px dashed var(--yellow); }
-        .halt-lbl { position: absolute; left: 50%; top: 28px; transform: translateX(calc(-50% + var(--nudge, 0px))); padding: 0 3px; font-size: 12.5px; line-height: 1.25; text-align: center; white-space: nowrap; color: var(--b-ink-2); pointer-events: none; }
-        .halt-lbl b { display: block; color: var(--yellow); font-weight: 650; font-stretch: 85%; }
+        .halt { position: absolute; top: 50%; height: 14px; min-width: 14px; transform: translate(-50%, -50%); transition: left .9s cubic-bezier(.2,.7,.2,1), width .9s cubic-bezier(.2,.7,.2,1); }
+        .halt button { position: absolute; inset: 0; width: 100%; padding: 0; border: 3px solid var(--gold); border-radius: 7px; background: var(--paper); cursor: pointer; }
+        .halt button::after { content: ''; position: absolute; inset: -16px -8px; }
+        .halt.open button { background: var(--gold); }
+        .halt.plan button { border: 2px dashed var(--gold); }
+        .halt-lbl { display: none; position: absolute; left: 50%; top: 24px; transform: translateX(calc(-50% + var(--nudge, 0px))); padding: 0 3px; font-size: 14px; line-height: 1.35; text-align: center; white-space: nowrap; color: var(--p-ink-2); pointer-events: none; }
+        .halt-lbl b { display: block; font-size: 15px; color: var(--gold-ink); font-weight: 600; }
         .halt-lbl .when { display: none; }
-        .halt.up .halt-lbl { top: auto; bottom: 28px; }
+        .halt.up .halt-lbl { top: auto; bottom: 24px; }
         .halt.tight .halt-lbl { visibility: hidden; }
         .halt:hover, .halt:focus-within { z-index: 3; }
-        .halt:hover .halt-lbl, .halt:focus-within .halt-lbl { visibility: visible; z-index: 3; transform: translateX(calc(-50% + var(--nudge-open, 0px))); padding: 3px 8px; border-radius: 5px; background: #26272A; color: var(--b-ink); }
+        .halt:hover .halt-lbl, .halt:focus-within .halt-lbl { visibility: visible; z-index: 3; transform: translateX(calc(-50% + var(--nudge-open, 0px))); padding: 4px 10px; border-radius: 5px; background: #F3ECE8; color: var(--p-ink); }
         .halt:hover .when, .halt:focus-within .when { display: block; }
-        #nowMark { position: absolute; top: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; transition: left .9s cubic-bezier(.2,.7,.2,1); pointer-events: none; z-index: 2; }
-        #nowMark svg { display: block; width: 100%; height: 100%; transform: rotate(90deg); fill: #F3F0E6; stroke: #0A0A0B; stroke-width: 1.3; stroke-linejoin: round; paint-order: stroke; filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
-        .board[data-state="done"] #nowMark svg { transform: rotate(90deg) translateY(0); fill: var(--b-blue); }
-        .strip-outer { position: relative; height: 34px; margin-bottom: 8px; transition: margin .3s; }
-        .strip-outer.has-down { margin-bottom: 46px; }
-        .strip-outer.has-up { margin-top: 54px; }
-        .strip-ends { display: flex; justify-content: space-between; margin-top: 12px; font-size: 13px; color: var(--b-ink-2); }
-        .remarks-key { margin-top: 6px; font-size: 12.5px; color: var(--b-ink-2); }
-        .remarks-key b { color: var(--b-ink); font-weight: 600; }
-        .strip-ends b { color: var(--b-ink); font-weight: 600; }
-        .key { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 10px; font-size: 12.5px; color: var(--b-ink-2); }
-        .key li { display: inline-flex; align-items: center; gap: 6px; }
-        .key .sw { width: 12px; height: 8px; border-radius: 2px; }
-        .sw.a { background: var(--b-green); } .key .sw.b { width: 16px; height: 12px; border-radius: 6px; border: 3px solid var(--yellow); }
-        .key .sw.g { width: 16px; height: 12px; border-radius: 6px; border: 2px dashed var(--yellow); }
-        .key .sw.a, .key .sw.t { width: 16px; height: 4px; }
-        .sw.t { background: repeating-linear-gradient(90deg, #5A5E64 0 4px, transparent 4px 6px); }
-        .sw.n { background: none; width: 14px; height: 14px; }
-        .sw.n svg { width: 14px; height: 14px; transform: rotate(90deg); fill: #F3F0E6; }
+        #nowMark { position: absolute; top: 50%; width: 32px; height: 32px; margin: -16px 0 0 -16px; transition: left .9s cubic-bezier(.2,.7,.2,1); pointer-events: none; z-index: 2; }
+        #nowMark svg { display: block; width: 100%; height: 100%; transform: rotate(90deg); fill: var(--garnet); stroke: var(--paper); stroke-width: 2.5; stroke-linejoin: round; paint-order: stroke; }
 
-        /* ---- punch buttons: bottom bar on phones, inside the board on desktop ---- */
-        .dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: var(--board); border-top: 1px solid var(--board-edge); }
-        .dock button { position: relative; min-height: 52px; padding: 6px 4px; border: 0; border-radius: 8px; font-weight: 600; font-size: 14px; line-height: 1.15; cursor: pointer; transition: transform .12s, background .2s, color .2s; }
-        #btnIn, #btnBack { background: var(--b-green); color: #06190F; }
-        #btnBreak { background: var(--sign); color: #111; }
-        #btnLogoff { background: transparent; color: #FF8A84; box-shadow: inset 0 0 0 1.5px #FF8A84; }
-        .dock button:active:not(:disabled) { transform: scale(.96); }
-        .dock button:disabled { background: var(--board-2) !important; color: #5E5B55 !important; box-shadow: inset 0 0 0 1px var(--board-edge) !important; cursor: not-allowed; }
-        .dock button.next { box-shadow: 0 0 0 2px var(--board), 0 0 0 4px var(--led); }
+        .lay-list { list-style: none; margin-top: 10px; }
+        .lay-list li { display: flex; align-items: baseline; gap: 12px; padding: 9px 0; border-top: 1px solid var(--p-rule); }
+        .lay-list b { flex: 1 1 0; font-weight: 600; color: var(--gold-ink); }
+        .lay-list span { color: var(--p-ink-2); text-align: right; }
+        .lay-list strong { min-width: 58px; text-align: right; font-weight: 600; }
+
+        .t-stub { position: relative; border-top: 2px dashed #B8ABA8; padding: 18px 20px 20px; }
+        .t-stub::before, .t-stub::after { content: ''; position: absolute; z-index: 1; width: 28px; height: 28px; border-radius: 50%; background: var(--concrete); top: -15px; }
+        .t-stub::before { left: -14px; } .t-stub::after { right: -14px; }
+        .t-stub .band, .stub-leave { display: none; }
+        .countdown { margin-bottom: 14px; font-weight: 600; color: var(--garnet); }
+        .countdown:empty { display: none; }
+        .barcode { display: flex; gap: 2px; height: 72px; margin-top: 16px; }
+        .barcode i { background: var(--p-off); transition: background .4s; }
+        .barcode i.a { background: var(--p-ink); } .barcode i.b { background: var(--gold); }
+        .barcode i.p { background: repeating-linear-gradient(0deg, var(--gold) 0 5px, transparent 5px 9px); }
+        .bar-note { margin-top: 8px; font-size: 14px; color: var(--p-ink-2); }
+
+        @media (min-width: 700px) {
+            .band { height: 76px; padding: 0 32px; } .band h1 { font-size: 23px; } .band svg { display: block; }
+            .t-body { padding: 26px 32px 28px; }
+            .fld dd { font-size: 21px; }
+            .fields { grid-template-columns: repeat(4, auto); }
+            .fields.foot { margin-top: 24px; padding-top: 18px; }
+            .journey { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 32px; margin: 28px 0 0; }
+            .route { grid-column: 2; grid-row: 1; padding-top: 26px; }
+            .from .tbig { font-size: 62px; } .to .tbig { font-size: 92px; }
+            .halt-lbl { display: block; }
+            .strip-outer { transition: margin .3s; }
+            .strip-outer.has-down { margin-bottom: 40px; } .strip-outer.has-up { margin-top: 30px; }
+            .lay-list { display: none; }
+            .ticket.crowded .lay-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0 28px; margin-top: 18px; }
+            .t-stub { padding: 24px 32px 28px; }
+        }
+        @media (min-width: 1000px) {
+            .ticket { flex-direction: row; }
+            .t-main { flex: 1 1 0; }
+            .t-stub { flex: 0 0 292px; padding: 0; border-top: 0; border-left: 2px dashed #B8ABA8; }
+            .t-stub::before { left: -15px; top: -14px; } .t-stub::after { left: -15px; right: auto; top: auto; bottom: -14px; }
+            .t-stub .band { display: flex; padding: 0 28px; font-size: 17px; font-weight: 600; } .t-stub .band svg { display: none; }
+            .stub-in { padding: 26px 28px 24px; }
+            .stub-leave { display: block; margin-bottom: 18px; } .stub-leave .tbig { font-size: 62px; color: var(--garnet); }
+            .stub-in .fields { grid-template-columns: auto auto; justify-content: start; gap: 12px 32px; } .stub-in .only-narrow { display: none; }
+            .barcode { height: 92px; margin-top: 22px; }
+        }
+        @media (min-width: 700px) and (max-width: 999px) { .barcode { max-width: 400px; } }
+        @media (max-width: 699px) { .t-body > .fields:first-child .fld:nth-child(n+3) { display: none; } }
+        @media (max-width: 999px) { .stub-in .fields { grid-template-columns: repeat(3, auto); } }
+
+        /* ---- actions: only the buttons that work right now are shown ---- */
+        .actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; padding: 20px 0 30px; }
+        .dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; gap: 10px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--concrete); border-top: 1px solid var(--rule); }
+        .dock:not(:has(button:not(:disabled))) { display: none; }
+        .dock button { flex: 1 1 0; min-height: 50px; padding: 0 28px; border-radius: 6px; border: 1px solid var(--cta); background: var(--cta); color: var(--cta-ink); font-weight: 600; font-size: 15px; cursor: pointer; transition: transform .12s; }
+        .dock button:disabled { display: none; }
+        .dock button:active { transform: scale(.97); }
+        #btnLogoff { background: transparent; color: var(--ink); border-color: var(--ink-2); }
         @media (min-width: 900px) {
             body { padding-bottom: 40px; }
-            .dock { position: static; margin-top: 20px; padding: 0; background: transparent; border: 0; grid-template-columns: repeat(4, minmax(0, 170px)); }
-            .dock button { min-height: 46px; font-size: 15px; }
+            .dock { position: static; padding: 0; background: none; border: 0; } .dock button { flex: none; }
         }
 
         /* click spark on punch buttons */
@@ -201,88 +188,63 @@
         .spark i { position: absolute; left: -1px; top: -6px; width: 2px; height: 12px; border-radius: 1px; background: var(--led); transform: rotate(var(--a)) translateY(-10px); animation: spark .45s ease-out forwards; }
         @keyframes spark { to { transform: rotate(var(--a)) translateY(-30px) scaleY(.3); opacity: 0; } }
 
-        /* ================= panels below the board ================= */
-        .below { display: grid; gap: 14px; margin-top: 14px; }
-        .col { display: grid; gap: 14px; align-content: start; min-width: 0; }
-        @media (min-width: 900px) { .below { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-top: 16px; } .col { gap: 16px; } }
-
+        /* ================= below the ticket ================= */
         .panel { background: var(--panel); border-radius: 10px; padding: 18px; min-width: 0; }
-        .panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
-        h2 { font-weight: 650; font-size: 19px; font-stretch: 80%; line-height: 1.2; letter-spacing: .005em; }
-        h3 { font-weight: 650; font-size: 16px; font-stretch: 85%; margin: 22px 0 6px; }
+        h2 { font-weight: 600; font-size: 22px; font-stretch: 85%; line-height: 1.2; }
+        h3 { font-weight: 600; font-size: 17px; font-stretch: 90%; margin: 22px 0 6px; }
         h3:first-child { margin-top: 0; }
-        .sub { font-size: 13px; color: var(--ink-2); }
+        .sub { color: var(--ink-2); }
 
-        .sync { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--ink-2); }
-        .sync::before { content: ''; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--ink-2); }
-        .sync[data-state="ok"]::before { background: var(--green); }
-        .sync[data-state="busy"]::before, .sync[data-state="warn"]::before { background: var(--yellow); }
-        .sync[data-state="bad"]::before { background: var(--red); }
+        .sync { font-size: 15px; color: var(--ink-2); }
+        .sync[data-state="bad"] { color: var(--red); }
 
-        .stats { display: grid; grid-template-columns: repeat(2, 1fr); }
-        .stat { padding: 10px 12px 10px 0; border-top: 1px solid var(--rule); min-width: 0; }
-        @media (min-width: 560px) { .stats.three { grid-template-columns: repeat(3, 1fr); } .stats.four { grid-template-columns: repeat(4, 1fr); } }
-        .stat dt { font-size: 13px; color: var(--ink-2); display: flex; align-items: center; gap: 6px; }
-        .stat dd { font-weight: 600; font-size: 22px; font-stretch: 85%; line-height: 1.25; white-space: nowrap; }
-        .stats.four .stat dd { font-size: 20px; }
-        .stat dd.pos { color: var(--green); } .stat dd.neg { color: var(--red); }
-        .k { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
-        .k.g { background: var(--green); } .k.a { background: var(--yellow); } .k.b { background: var(--blue); }
-
-        .swipes { margin-top: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; }
-        .swipes .lbl { color: var(--ink-2); margin-right: 4px; }
-        .sw-pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 5px; font-weight: 500; }
-        .sw-pill.in  { background: var(--t-green); color: var(--ink); }
-        .sw-pill.out { background: var(--t-yellow); color: var(--ink); }
-        .sw-pill.miss { background: var(--t-red); color: var(--red); border: 1px dashed currentColor; }
-        .swipe-note { margin-top: 10px; font-size: 13px; color: var(--ink-2); max-width: 68ch; }
-        .swipe-note strong { color: var(--red); font-weight: 600; }
-
-        /* planner */
-        .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-        .chip { min-height: 38px; padding: 0 14px; border-radius: 6px; border: 1px solid var(--rule); background: transparent; color: var(--ink); font-weight: 500; font-size: 14px; cursor: pointer; transition: background .15s, border-color .15s; }
+        .planner { flex: 1 1 480px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+        .planner .lbl { color: var(--ink-2); margin-right: 6px; }
+        .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+        .chip { min-height: 44px; padding: 0 13px; border-radius: 6px; border: 1px solid var(--rule); background: transparent; color: var(--ink); font-weight: 600; font-size: 15px; cursor: pointer; transition: border-color .15s; }
         .chip:hover { border-color: var(--ink-2); }
         .chip[aria-pressed="true"] { background: var(--yellow); color: var(--on-yellow); border-color: var(--yellow); }
-        .planner-out { margin-top: 12px; font-size: 14.5px; min-height: 24px; }
-        .planner-out strong { font-weight: 650; font-size: 18px; font-stretch: 85%; }
+        .planner-out { flex: 1 1 100%; }
+        .planner-out:empty { display: none; }
+        .planner-out strong { font-weight: 700; }
+        @media (min-width: 900px) { .planner { justify-content: flex-end; } .planner-out { text-align: right; } }
 
-        /* week chart */
-        .wk-plot { position: relative; height: 120px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; align-items: end; border-bottom: 1px solid var(--ink-2); }
-        .wk-target { position: absolute; left: 0; right: 0; bottom: 80%; border-top: 1.5px dashed var(--ink-2); pointer-events: none; }
-        .wk-target span { position: absolute; right: 0; bottom: 3px; font-size: 12px; color: var(--ink-2); background: var(--panel); padding-left: 4px; }
-        .wk-bar { position: relative; height: 100%; display: flex; align-items: flex-end; border: 0; background: transparent; cursor: pointer; padding: 0; border-radius: 4px 4px 0 0; }
-        .wk-bar .fill { display: block; width: 100%; min-height: 3px; border-radius: 3px 3px 0 0; background: var(--blue); transition: height .8s cubic-bezier(.2,.7,.2,1); transition-delay: var(--dly, 0ms); }
-        .wk-bar.met .fill { background: var(--green); }
-        .wk-bar.none .fill { background: var(--rule); }
-        .wk-bar[aria-pressed="true"] .fill { box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--ink); }
-        .wk-bar::after { content: attr(data-val); position: absolute; left: 50%; bottom: calc(var(--bh, 0%) + 8px); transform: translateX(-50%); padding: 3px 8px; border-radius: 5px; background: var(--ink); color: var(--panel); font-size: 12px; font-weight: 600; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s; z-index: 3; }
-        .wk-bar:hover::after, .wk-bar:focus-visible::after { opacity: 1; }
-        .wk-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-top: 6px; font-size: 12.5px; color: var(--ink-2); text-align: center; }
-        .wk-days .today { color: var(--ink); font-weight: 650; }
-        .readout { margin: 12px 0 14px; padding: 9px 12px; border-radius: 6px; background: var(--panel-2); font-size: 13.5px; min-height: 40px; }
-        .readout b { font-weight: 600; margin-right: 6px; }
-        .readout span { color: var(--ink-2); }
+        .swipe-note { margin: -10px 0 26px; max-width: 72ch; color: var(--ink-2); }
+        .swipe-note strong { color: var(--red); font-weight: 600; }
 
-        /* history as a departures list */
-        .panel.board-panel { background: #0A0A0B; color: var(--b-ink); padding: 0; overflow: hidden; box-shadow: inset 0 0 0 1px var(--board-edge); }
-        .board-panel .panel-head { margin: 0; padding: 10px 18px; background: var(--sign); color: #111; }
-        .board-panel h2 { font-weight: 800; font-stretch: 68%; font-size: 22px; }
-        table.fids { width: 100%; border-collapse: separate; border-spacing: 0 6px; padding: 4px 18px 0; }
-        table.fids th { text-align: left; font-size: 12.5px; font-weight: 600; color: var(--sign); padding: 6px 12px 0 0; }
-        table.fids td { padding: 0 12px 0 0; }
-        table.fids td.empty { color: var(--b-ink-2); font-size: 14px; padding: 8px 0; }
-        table.fids .flaps { --fs: 18px; }
-        @media (max-width: 520px) { table.fids .flaps { --fs: 12.5px; } table.fids td, table.fids th { padding-right: 6px; } }
-        .fids-foot { padding: 6px 18px 16px; font-size: 12.5px; color: var(--b-ink-2); }
-        table.history { width: 100%; border-collapse: collapse; font-size: 14px; }
-        table.history th { text-align: left; font-weight: 500; font-size: 13px; color: var(--ink-2); padding: 0 8px 8px 0; }
-        table.history td { padding: 9px 8px 9px 0; border-top: 1px solid var(--rule); }
+        .wk-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 24px; margin-bottom: 14px; }
+        .stubs { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+        .day { background: var(--paper); color: var(--p-ink); border-radius: 8px; overflow: hidden; }
+        .day header { display: flex; justify-content: space-between; gap: 8px; padding: 9px 14px; background: var(--day-head); font-weight: 600; white-space: nowrap; }
+        .day header span { font-weight: 500; }
+        .day.today header { background: var(--garnet); color: #FFFFFF; }
+        .day > div { padding: 14px; }
+        .day strong { display: block; font-size: 30px; font-weight: 700; font-stretch: 75%; line-height: 1.1; }
+        .day p { font-size: 14px; color: var(--p-ink-2); }
+        .day .meter { height: 5px; margin-top: 12px; background: #E9E1DD; }
+        .day .meter i { display: block; height: 100%; background: #B5808B; transition: width .8s cubic-bezier(.2,.7,.2,1); }
+        .day.met .meter i { background: var(--garnet); }
+        .day.none strong { color: var(--p-ink-2); }
+
+        details.more { margin-top: 18px; border-top: 1px solid var(--rule); }
+        details.more + details.more { margin-top: 0; }
+        details.more:last-of-type { border-bottom: 1px solid var(--rule); }
+        details.more summary { display: flex; align-items: center; min-height: 48px; font-weight: 600; cursor: pointer; }
+        details.more summary::after { content: '+'; margin-left: auto; font-size: 22px; font-weight: 400; color: var(--ink-2); }
+        details.more[open] summary::after { content: '\2212'; }
+        details.more summary::-webkit-details-marker { display: none; }
+        .swipes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-bottom: 16px; }
+        .sw-pill { padding: 3px 10px; border-radius: 5px; font-weight: 500; }
+        .sw-pill.in  { background: var(--t-green); }
+        .sw-pill.out { background: var(--t-yellow); }
+        .sw-pill.miss { background: var(--t-red); color: var(--red); }
+        table.history { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
+        table.history th { text-align: left; font-weight: 500; font-size: 14px; color: var(--ink-2); padding: 4px 8px 8px 0; }
+        table.history td { padding: 10px 8px 10px 0; border-top: 1px solid var(--rule); }
         table.history td.n { font-weight: 600; }
-        table.history td.empty { color: var(--ink-2); }
-        table.history tr.is-today td { font-weight: 600; }
-        .st { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; }
-        .st::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--ink-2); }
-        .st.COMPLETED::before { background: var(--blue); } .st.ON_BREAK::before { background: var(--yellow); } .st.ACTIVE::before { background: var(--green); }
+        table.history th.r, table.history td.r { text-align: right; padding-right: 0; }
+        .remarks-key { margin-top: 18px; font-size: 14px; color: var(--ink-2); }
+        .remarks-key b { color: var(--ink); font-weight: 600; }
 
         /* ---- settings drawer ---- */
         dialog#settingsDrawer { position: fixed; top: 0; right: 0; bottom: 0; left: auto; margin: 0; height: 100dvh; max-height: none; width: min(460px, 100%); max-width: 100%; border: 0; background: var(--concrete); color: var(--ink); padding: 0; overflow-y: auto; box-shadow: -16px 0 40px rgba(0,0,0,.25); }
@@ -332,17 +294,11 @@
 <div class="shell">
 
     <header class="bar">
-        <div class="who">
-            <div class="mark" id="lblUserInitial" aria-hidden="true">·</div>
-            <div style="min-width:0;">
-                <div class="who-name" id="lblUserName">Loading…</div>
-                <div class="who-role" id="lblUserRole"></div>
-            </div>
-        </div>
+        <div class="brand"><b>Shift tracker</b><span id="syncStatus" class="sync" data-state="busy">Checking cloud connection…</span></div>
         <div class="bar-actions">
             <a href="admin.html" class="pill hidden" id="linkAdmin">Admin</a>
             <button class="pill" onclick="openSettings()">Settings</button>
-            <button class="pill solid" onclick="handleLogout()">Log out</button>
+            <button class="pill" onclick="handleLogout()">Log out</button>
         </div>
     </header>
 
@@ -350,126 +306,92 @@
     <div id="blockedBanner" class="blocked">Your account is turned off. Ask your administrator to turn it back on.</div>
 
     <main>
-        <!-- ============ the board: today's answer ============ -->
-        <section class="board" id="hero" data-state="ns" aria-label="Today">
-            <div class="board-head">
-                <div class="bh-title">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2.5 19h19v2h-19zM22.07 9.64c-.21-.8-1.04-1.28-1.84-1.06L14.92 10 8 3.57l-1.93.51 4.14 7.17-4.97 1.33-1.97-1.54-1.45.39 2.59 4.49L21 11.49c.81-.23 1.28-1.05 1.07-1.85"/></svg>
-                    <div>
-                        <div class="bh-name">Departure</div>
-                        <div class="bh-sub"><span id="todayLabel">Today</span><span class="bh-target">, <span id="targetLabel">7 hours active target</span></span></div>
-                    </div>
+        <!-- ============ the ticket: today's answer ============ -->
+        <section class="ticket" id="hero" data-state="ns" aria-label="Today">
+            <div class="t-main">
+                <div class="band">
+                    <svg viewBox="0 0 900 76" preserveAspectRatio="none" aria-hidden="true"><path d="M0 8C270 114 558 -46 900 57"/><path d="M0 18C270 102 558 -33 900 51"/><path d="M0 29C270 90 558 -20 900 45"/><path d="M0 40C270 78 558 -7 900 39"/><path d="M0 50C270 65 558 6 900 33"/><path d="M0 61C270 53 558 19 900 27"/><path d="M0 71C270 41 558 32 900 21"/><path d="M0 82C270 29 558 45 900 14"/><path d="M0 93C270 17 558 58 900 8"/></svg>
+                    <h1>Boarding pass</h1>
+                    <span id="statusBadge" role="status"></span>
                 </div>
-                <div class="bh-clock">Now <span class="flaps" id="nowClock" role="img" aria-label=""></span></div>
+                <div class="t-body">
+                    <dl class="fields">
+                        <div class="fld"><dt>Passenger</dt><dd><span id="lblUserName">Loading…</span></dd></div>
+                        <div class="fld"><dt>Date</dt><dd><span id="todayLabel">Today</span></dd></div>
+                        <div class="fld"><dt>Target</dt><dd><span id="targetLabel">7 hours</span></dd></div>
+                        <div class="fld"><dt>Now</dt><dd><span id="nowClock">--:--</span></dd></div>
+                    </dl>
+                    <div class="journey">
+                        <div class="from"><span class="tcap">Arrived</span><span class="tbig"><span id="arrTime">--:--</span><small id="arrSuffix"></small></span></div>
+                        <button class="to" id="dialToggle" type="button" title="Switch between leave time, time left and percent of target"><span class="tcap" id="dialCap">Leave</span><span class="tbig"><span id="timeBanner">--:--</span><small id="timeSuffix"></small></span></button>
+                        <div class="route">
+                            <div class="strip-outer">
+                                <div class="strip" id="strip" role="img" aria-label="Today's shift so far"><i id="segActive"></i></div>
+                                <ol id="stripTicks" aria-label="Layovers (breaks) today"></ol>
+                                <span id="nowMark" style="left:0" title="Now"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></span>
+                            </div>
+                        </div>
+                    </div>
+                    <ul class="lay-list" id="layList" aria-label="Layovers today"></ul>
+                    <dl class="fields foot">
+                        <div class="fld"><dt>Active</dt><dd><span id="lblActiveHrs">0h 0m</span></dd></div>
+                        <div class="fld gold"><dt>Layovers</dt><dd><span id="layCount"></span><span id="lblBreakTime">0 min</span></dd></div>
+                        <div class="fld"><dt>Last in</dt><dd><span id="lblLastIn">--:--</span></dd></div>
+                        <div class="fld"><dt>Last out</dt><dd><span id="lblLastOut">--:--</span></dd></div>
+                        <div class="fld"><dt>Shift ends</dt><dd><span id="lblStandardDeparture">--:--</span></dd></div>
+                    </dl>
+                </div>
             </div>
-
-            <div class="board-body">
-                <div class="fids-row">
-                    <button class="readout-btn" id="dialToggle" type="button" aria-label="Switch between leave time, time left and percent of target">
-                        <span class="fids-label"><span id="dialCap">Leave at</span><span class="cap-hint">Tap to switch view</span></span>
-                        <span class="timeline">
-                            <span class="flaps" id="timeBanner" role="img" aria-label="--:--"></span>
-                            <span class="flaps" id="timeSuffix" role="img" aria-label=""></span>
-                        </span>
-                    </button>
-                    <div>
-                        <div class="fids-label">Remarks</div>
-                        <span class="flaps" id="statusBadge" role="img" aria-label="Loading"></span>
-                    </div>
+            <div class="t-stub">
+                <div class="band"><span id="stubDate"></span></div>
+                <div class="stub-in">
+                    <div class="stub-leave"><span class="tcap" id="stubCap">Leave</span><span class="tbig"><span id="stubTime">--:--</span><small id="stubSuffix"></small></span></div>
+                    <p id="countdownText" class="countdown" aria-live="polite"></p>
+                    <dl class="fields">
+                        <div class="fld"><dt>Time to go</dt><dd><span id="stubLeft">--</span></dd></div>
+                        <div class="fld"><dt>Of target</dt><dd><span id="stubPct">0%</span></dd></div>
+                        <div class="fld gold only-narrow"><dt>Layovers</dt><dd><span id="stubLay">0 min</span></dd></div>
+                    </dl>
+                    <div class="barcode" id="barcode" aria-hidden="true"></div>
+                    <p class="bar-note">Your day. Gold bars are layovers.</p>
                 </div>
-                <div id="countdownText" class="countdown">Loading…</div>
-
-            <div class="strip-wrap">
-                <div class="strip-outer">
-                    <div class="strip" id="strip" role="img" aria-label="Today's shift so far">
-                        <i id="segActive"></i>
-                    </div>
-                    <ol id="stripTicks" aria-label="Layovers (breaks) today"></ol>
-                    <span id="nowMark" style="left:0" title="Now"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></span>
-                </div>
-                <div class="strip-ends"><span>Arrived <b id="stripStart">--:--</b></span><span><span id="stripEndCap">Leave</span> <b id="stripEnd">--:--</b></span></div>
-                <ul class="key" aria-label="How to read the route">
-                    <li><i class="sw a"></i>Active</li>
-                    <li><i class="sw b"></i>Layover (a break)</li>
-                    <li><i class="sw g"></i>Planned layover</li>
-                    <li><i class="sw t"></i>Still to go</li>
-                    <li><i class="sw n"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></i>You are here</li>
-                </ul>
-                <p class="remarks-key"><b>On time</b> working, <b>Delayed</b> on a break so your leave time moves, <b>Boarding</b> target reached, <b>Departed</b> day ended.</p>
-            </div>
-
-            <nav class="dock" aria-label="Shift actions">
-                <button id="btnIn" onclick="punchIn()">Start day</button>
-                <button id="btnBreak" onclick="goBreak()">Start break</button>
-                <button id="btnBack" onclick="returnBreak()">End break</button>
-                <button id="btnLogoff" onclick="logOff()">End day</button>
-            </nav>
             </div>
         </section>
 
-        <!-- ============ the details ============ -->
-        <div class="below">
-            <div class="col">
-                <section class="panel" aria-labelledby="hTimes">
-                    <div class="panel-head">
-                        <h2 id="hTimes">Today's times</h2>
-                        <span id="syncStatus" class="sync" data-state="busy">Checking cloud connection…</span>
-                    </div>
-                    <dl class="stats three">
-                        <div class="stat"><dt>Arrived</dt><dd id="lblFirstIn">--:--</dd></div>
-                        <div class="stat"><dt><i class="k g"></i>Active</dt><dd id="lblActiveHrs">0h 0m</dd></div>
-                        <div class="stat"><dt><i class="k a"></i>Breaks</dt><dd id="lblBreakTime">0 min</dd></div>
-                        <div class="stat"><dt>Last in</dt><dd id="lblLastIn">--:--</dd></div>
-                        <div class="stat"><dt>Last out</dt><dd id="lblLastOut">--:--</dd></div>
-                        <div class="stat"><dt>Standard shift ends</dt><dd id="lblStandardDeparture">--:--</dd></div>
-                    </dl>
-                    <div class="swipes" id="swipeTrail" aria-live="polite" hidden></div>
-                    <p class="swipe-note" id="swipeNote" hidden></p>
-                </section>
-
-                <section class="panel" aria-labelledby="hPlan">
-                    <div class="panel-head">
-                        <h2 id="hPlan">Planning a break?</h2>
-                        <span class="sub">Shows your new leave time. Nothing is saved.</span>
-                    </div>
-                    <div class="chips" id="chips" role="group" aria-label="Break length">
-                        <button class="chip" type="button" data-min="10" aria-pressed="false">10 min</button>
-                        <button class="chip" type="button" data-min="15" aria-pressed="false">15 min</button>
-                        <button class="chip" type="button" data-min="30" aria-pressed="false">30 min</button>
-                        <button class="chip" type="button" data-min="45" aria-pressed="false">45 min</button>
-                        <button class="chip" type="button" data-min="60" aria-pressed="false">1 hour</button>
-                    </div>
-                    <p class="planner-out" id="plannerResult" aria-live="polite">Start your day to plan a break.</p>
-                </section>
-            </div>
-
-            <div class="col">
-                <section class="panel" aria-labelledby="hWeek">
-                    <div class="panel-head">
-                        <h2 id="hWeek">This week</h2>
-                        <span class="sub" id="weekSummarySubtitle">Loading…</span>
-                    </div>
-                    <div class="wk-plot" id="weekPlot"><div class="wk-target"><span id="weekTargetLabel">7h</span></div></div>
-                    <div class="wk-days" id="weekDays"></div>
-                    <div class="readout" id="weekReadout" aria-live="polite"><b>Select a day</b><span>See active time and breaks.</span></div>
-                    <dl class="stats four">
-                        <div class="stat"><dt>Days logged</dt><dd id="lblWeekDays">0</dd></div>
-                        <div class="stat"><dt><i class="k g"></i>Active</dt><dd id="lblWeekActive">0h 0m</dd></div>
-                        <div class="stat"><dt>Against target</dt><dd id="lblWeekVsTarget">--</dd></div>
-                        <div class="stat"><dt><i class="k b"></i>On target</dt><dd id="lblWeekMet">--</dd></div>
-                    </dl>
-                </section>
-
-                <section class="panel board-panel" aria-labelledby="hHist">
-                    <div class="panel-head"><h2 id="hHist">Last 7 days</h2></div>
-                    <table class="fids">
-                        <thead><tr><th>Date</th><th>Status</th><th>Active</th><th>Breaks</th></tr></thead>
-                        <tbody id="historyBody"><tr><td colspan="4" class="empty">Loading…</td></tr></tbody>
-                    </table>
-                    <p class="fids-foot">Active and break times for each day, newest first.</p>
-                </section>
+        <div class="actions">
+            <nav class="dock" aria-label="Shift actions">
+                <button id="btnIn" onclick="punchIn()" disabled>Start day</button>
+                <button id="btnBreak" onclick="goBreak()" disabled>Start break</button>
+                <button id="btnBack" onclick="returnBreak()" disabled>End break</button>
+                <button id="btnLogoff" onclick="logOff()" disabled>End day</button>
+            </nav>
+            <div class="planner" id="planner">
+                <span class="lbl">Plan a layover</span>
+                <div class="chips" id="chips" role="group" aria-label="Layover length">
+                    <button class="chip" type="button" data-min="10" aria-pressed="false">10 min</button>
+                    <button class="chip" type="button" data-min="15" aria-pressed="false">15 min</button>
+                    <button class="chip" type="button" data-min="30" aria-pressed="false">30 min</button>
+                    <button class="chip" type="button" data-min="45" aria-pressed="false">45 min</button>
+                    <button class="chip" type="button" data-min="60" aria-pressed="false">1 hour</button>
+                </div>
+                <p class="planner-out" id="plannerResult" aria-live="polite"></p>
             </div>
         </div>
+        <p class="swipe-note" id="swipeNote" hidden></p>
+
+        <!-- ============ the week ============ -->
+        <section aria-labelledby="hWeek">
+            <div class="wk-head"><h2 id="hWeek">This week's stubs</h2><span class="sub" id="weekSummarySubtitle">Loading…</span></div>
+            <div class="stubs" id="weekPlot"></div>
+        </section>
+        <details class="more" id="swipeBox" hidden><summary>Today's swipes</summary><div class="swipes" id="swipeTrail"></div></details>
+        <details class="more"><summary>Last 7 days</summary>
+            <table class="history">
+                <thead><tr><th>Date</th><th>Status</th><th class="r">Active</th><th class="r">Layovers</th></tr></thead>
+                <tbody id="historyBody"><tr><td colspan="4">Loading…</td></tr></tbody>
+            </table>
+        </details>
+        <p class="remarks-key"><b>On time</b> working, <b>Delayed</b> on a break so your leave time moves, <b>Boarding</b> target reached, <b>Departed</b> day ended.</p>
     </main>
 </div>
 
@@ -579,50 +501,6 @@
     const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     // ------------------------------------------------------------------
-    // Split-flap tiles. Each tile riffles through a few letters before
-    // landing on the new one, like an airport departures board.
-    // ------------------------------------------------------------------
-    const FLAP_SET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-    const escC = c => c === '&' ? '&amp;' : c === '<' ? '&lt;' : c === '>' ? '&gt;' : c;
-    function makeTile() {
-        const el = document.createElement('span'); el.className = 'flap'; el._c = ' ';
-        el.innerHTML = '<span class="h t"><span> </span></span><span class="h b"><span> </span></span>';
-        return el;
-    }
-    function flipOnce(tile, next) {
-        const prev = tile._c; if (prev === next) return;
-        tile.querySelectorAll('.ft, .fb').forEach(e => e.remove());
-        const t = tile.children[0].firstChild, b = tile.children[1].firstChild;
-        t.textContent = next; b.textContent = prev; tile._c = next;
-        if (REDUCED) { b.textContent = next; return; }
-        tile.insertAdjacentHTML('beforeend', `<span class="h t ft"><span>${escC(prev)}</span></span><span class="h b fb"><span>${escC(next)}</span></span>`);
-        clearTimeout(tile._cl);
-        tile._cl = setTimeout(() => { b.textContent = tile._c; tile.querySelectorAll('.ft, .fb').forEach(e => e.remove()); }, 92);
-    }
-    function flipTo(tile, ch, i) {
-        if (tile._target === ch) return;
-        tile._target = ch;
-        clearTimeout(tile._tm);
-        if (REDUCED) { flipOnce(tile, ch); return; }
-        const steps = [];
-        const n = 2 + (i % 3);
-        for (let k = 0; k < n; k++) steps.push(FLAP_SET[Math.floor(Math.random() * FLAP_SET.length)]);
-        steps.push(ch);
-        let k = 0;
-        const go = () => { flipOnce(tile, steps[k++]); if (k < steps.length) tile._tm = setTimeout(go, 100); };
-        tile._tm = setTimeout(go, i * 40);
-    }
-    function flapRender(host, text, minLen = 0) {
-        text = String(text ?? '').toUpperCase().padEnd(minLen, ' ');
-        if (host._t === text) return;
-        host._t = text;
-        host.setAttribute('aria-label', text.trim());
-        while (host.children.length < text.length) host.appendChild(makeTile());
-        while (host.children.length > text.length) host.lastChild.remove();
-        [...text].forEach((ch, i) => flipTo(host.children[i], ch, i));
-    }
-
-    // ------------------------------------------------------------------
     // Small motion helpers
     // ------------------------------------------------------------------
     function swapText(el, text) { if (el.textContent !== text) el.textContent = text; }
@@ -672,7 +550,6 @@
     let viewMode        = 0;   // 0 leave time, 1 time left, 2 percent of target
     let plannedBreakMin = 0;   // what-if break, never saved
     let weekData        = {};
-    let selectedDay     = null;
     let weekSig         = '';
 
     // ------------------------------------------------------------------
@@ -684,9 +561,9 @@
     function escapeHtml(s) {
         return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     }
-    function fmtTime(d) { return new Date(d).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); }
+    function fmtTime(d) { return new Date(d).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).toLowerCase(); }
     function fmtHM(totalMin) { const m = Math.max(0, Math.round(totalMin)); return `${Math.floor(m / 60)}h ${m % 60}m`; }
-    function fmtTarget(h) { return `${h} ${Number(h) === 1 ? 'hour' : 'hours'} active target`; }
+    function fmtTarget(h) { return `${h} ${Number(h) === 1 ? 'hour' : 'hours'}`; }
     function $(id) { return document.getElementById(id); }
 
     function setSync(text, state) { const el = $('syncStatus'); el.innerText = text; el.dataset.state = state || 'busy'; }
@@ -704,18 +581,18 @@
         new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' }).formatToParts(new Date(d)).forEach(x => {
             if (x.type === 'hour') h = x.value; else if (x.type === 'minute') m = x.value; else if (x.type === 'dayPeriod') p = x.value;
         });
-        return { big: `${h}:${m}`, suffix: p };
+        return { big: `${h}:${m}`, suffix: p.toLowerCase() };
     }
     function setCenter(cap, big, suffix) {
         swapText($('dialCap'), cap);
-        flapRender($('timeBanner'), big);
-        flapRender($('timeSuffix'), suffix || '');
+        swapText($('timeBanner'), big);
+        swapText($('timeSuffix'), suffix || '');
     }
-    function markNext(btn) {
-        ['btnIn', 'btnBreak', 'btnBack', 'btnLogoff'].forEach(id => $(id).classList.remove('next'));
-        if (btn) btn.classList.add('next');
+    function setToday() {
+        const d = new Date();
+        $('todayLabel').innerText = d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).replace(',', '');
+        $('stubDate').innerText = d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^(\w+),? /, '$1, ');
     }
-    function setToday() { $('todayLabel').innerText = new Date().toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' }); }
 
     // ------------------------------------------------------------------
     // Theme and settings drawer
@@ -824,14 +701,18 @@
             if (btn.getAttribute('aria-label') !== full) btn.setAttribute('aria-label', full);
             li._mid = (a + b) / 2;
         });
-        placeHaltLabels(host);
+        const crowded = placeHaltLabels(host);
+        $('hero').classList.toggle('crowded', crowded);
         const c = halts.filter(h => !h.plan).length;
+        swapText($('layCount'), c ? `${c}, ` : '');
+        renderLayoverList(host);
+        renderBarcode(halts, first, endT, span);
         $('strip').setAttribute('aria-label', `${fmtHM(activeMs / 60000)} active and ${fmtHM(breakMs / 60000)} in breaks so far${c ? `, ${c} ${c === 1 ? 'layover' : 'layovers'}` : ''}`);
     }
     // Labels go under the line, then above it. If neither has room, tap or hover the halt to read it.
     function placeHaltLabels(host) {
         const W = host.clientWidth, lanes = { down: [], up: [] };
-        if (!W) return;
+        if (!W) return false;
         const items = [...host.children].map(li => {
             const w = Math.max(li.querySelector('b').offsetWidth, li.querySelector('.len').offsetWidth, 58), mid = li._mid * W;
             const x = Math.min(W - w / 2 + 8, Math.max(w / 2 - 8, mid));
@@ -849,8 +730,39 @@
         }
         host.parentNode.classList.toggle('has-down', lanes.down.length > 0);
         host.parentNode.classList.toggle('has-up', lanes.up.length > 0);
+        return items.length > lanes.down.length + lanes.up.length;
     }
-    function setStripEnds(start, end) { swapText($('stripEndCap'), currentState === 'COMPLETED' ? 'Left' : 'Leave'); swapText($('stripStart'), start); swapText($('stripEnd'), end); }
+    // Same layovers as a list: always on phones, and on wider screens when labels don't fit.
+    function renderLayoverList(host) {
+        const html = [...host.children].map(li => `<li><b>${escapeHtml(li.querySelector('b').textContent)}</b><span>${escapeHtml(li.querySelector('.when').textContent.replace(/ to .*/, ''))}</span><strong>${escapeHtml(li.querySelector('.len').textContent)}</strong></li>`).join('');
+        const list = $('layList');
+        if (list._h !== html) { list._h = html; list.innerHTML = html; }
+    }
+    // The day as a barcode, arrival to leave time: dark is active, gold is layovers, grey is still to go.
+    const BAR_COUNT = 48;
+    function renderBarcode(halts, first, endT, span) {
+        const box = $('barcode');
+        if (!box.children.length) box.innerHTML = Array.from({ length: BAR_COUNT }, (_, i) => `<i style="flex:${[3, 1.4, 2.2, 1.2, 2.8][i % 5]} 1 0"></i>`).join('');
+        const cls = Array(BAR_COUNT).fill('');
+        const idx = t => Math.min(BAR_COUNT - 1, Math.max(0, Math.floor((t - first) / span * BAR_COUNT)));
+        if (first) {
+            for (let i = 0; i < BAR_COUNT; i++) if (first + (i + .5) / BAR_COUNT * span <= endT) cls[i] = 'a';
+            // Every layover gets at least one bar, however short.
+            for (const h of halts) for (let i = idx(h.s), e = Math.max(idx(h.s), idx(h.e - span / BAR_COUNT / 2)); i <= e; i++) cls[i] = h.plan ? 'p' : 'b';
+        }
+        cls.forEach((c, i) => { const b = box.children[i]; if (b.className !== c) b.className = c; });
+    }
+    function setEnds(start, end) {
+        const a = start ? timeParts(start) : { big: '--:--', suffix: '' }, b = end ? timeParts(end) : { big: '--:--', suffix: '' };
+        swapText($('arrTime'), a.big); swapText($('arrSuffix'), a.suffix);
+        swapText($('stubTime'), b.big); swapText($('stubSuffix'), b.suffix);
+        swapText($('stubCap'), currentState === 'COMPLETED' ? 'Left' : 'Leave');
+    }
+    function setStub(left, activeMs, breakMin) {
+        swapText($('stubLeft'), left);
+        swapText($('stubPct'), Math.min(100, Math.round(activeMs / (targetActiveMinutes * 60000) * 100)) + '%');
+        swapText($('stubLay'), fmtB(breakMin));
+    }
 
     // ------------------------------------------------------------------
     // Init
@@ -880,8 +792,6 @@
 
         const displayName = profile.full_name || profile.email || '';
         $('lblUserName').innerText = displayName;
-        $('lblUserInitial').innerText = (displayName.trim()[0] || '·').toUpperCase();
-        $('lblUserRole').innerText = profile.role === 'admin' ? 'Administrator' : 'Employee';
         if (profile.role === 'admin') $('linkAdmin').classList.remove('hidden');
 
         targetActiveMinutes = (profile.target_hours || 7) * 60;
@@ -997,17 +907,6 @@
         const monday = new Date(d); monday.setHours(0, 0, 0, 0); monday.setDate(d.getDate() - diff);
         return monday;
     }
-    function selectDay(key) {
-        selectedDay = key;
-        document.querySelectorAll('.wk-bar').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.key === key)));
-        const ro = $('weekReadout');
-        const title = new Date(key + 'T00:00:00').toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'short' });
-        const row = weekData[key], targetHrs = targetActiveMinutes / 60;
-        if (!row) { ro.innerHTML = `<b>${escapeHtml(title)}</b><span>Nothing logged.</span>`; return; }
-        const hrs = row.a / 3600000;
-        const verdict = hrs >= targetHrs ? 'Target met.' : `${fmtHM((targetHrs - hrs) * 60)} short of target.`;
-        ro.innerHTML = `<b>${escapeHtml(title)}</b><span>${fmtHM(row.a / 60000)} active, ${fmtHM(row.b / 60000)} in breaks. ${verdict}</span>`;
-    }
     async function loadWeekSummary() {
         if (!currentUser) return;
         const monday = getMondayOfWeek();
@@ -1024,8 +923,6 @@
         }
         const sub = $('weekSummarySubtitle');
         if (error) { sub.innerText = "Couldn't load this week's totals."; return; }
-        const short = { day: 'numeric', month: 'short' };
-        sub.innerText = `${monday.toLocaleDateString([], short)} to ${sunday.toLocaleDateString([], short)}`;
 
         weekData = {};
         (data || []).forEach(r => { weekData[r.date_tracked] = { a: parseFloat(r.accumulated_active_ms) || 0, b: parseFloat(r.accumulated_break_ms) || 0 }; });
@@ -1035,38 +932,21 @@
         const vsTarget = totalActiveHrs - (targetHrs * days);
         const met = Object.values(weekData).filter(r => r.a / 3600000 >= targetHrs).length;
 
-        $('lblWeekDays').innerText = days;
-        countTo($('lblWeekActive'), totalActiveHrs * 60, fmtH);
-        const vsEl = $('lblWeekVsTarget');
-        vsEl.innerText = `${vsTarget >= 0 ? '+' : '−'}${Math.abs(vsTarget).toFixed(1)}h`;
-        vsEl.className = vsTarget >= 0 ? 'pos' : 'neg';
-        $('lblWeekMet').innerText = days ? `${met} of ${days}` : '--';
+        const off = Math.round(vsTarget * 60);
+        sub.innerText = days ? `${fmtHM(totalActiveHrs * 60)} active, ${met} of ${days} ${days === 1 ? 'day' : 'days'} on target, ${off === 0 ? 'level with target' : `${fmtB(Math.abs(off))} ${off > 0 ? 'ahead' : 'behind'}`}` : 'No days logged yet this week';
 
-        const labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-        const todayKey = getLocalDateKey();
-        let bars = '', names = '';
+        const labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], todayKey = getLocalDateKey();
+        let html = '';
         for (let i = 0; i < 7; i++) {
             const d = new Date(monday); d.setDate(monday.getDate() + i);
-            const key = getLocalDateKey(d), row = weekData[key];
+            const key = getLocalDateKey(d), row = weekData[key], isToday = key === todayKey;
+            if (i > 4 && !row && !isToday) continue;   // weekends only show up when they were worked
             const hrs = row ? row.a / 3600000 : 0;
-            const pct = row ? Math.min(100, (hrs / (targetHrs * 1.25)) * 100) : 0;
-            const isMet = row && hrs >= targetHrs;
-            bars += `<button class="wk-bar${isMet ? ' met' : ''}${row ? '' : ' none'}" data-key="${key}" style="--dly:${i * 60}ms;--bh:${row ? pct.toFixed(1) : 0}%" data-val="${row ? fmtHM(hrs * 60) : 'No data'}" aria-label="${labels[i]}, ${row ? fmtHM(hrs * 60) + ' active' : 'nothing logged'}" aria-pressed="false"><span class="fill" style="height:3px" data-h="${row ? pct.toFixed(1) + '%' : '3px'}"></span></button>`;
-            names += `<div${key === todayKey ? ' class="today"' : ''}>${labels[i]}</div>`;
+            const status = isToday ? (REMARK[currentState] || '') : row ? 'Departed' : key > todayKey ? 'Scheduled' : 'No record';
+            html += `<article class="day${isToday ? ' today' : ''}${row ? (hrs >= targetHrs ? ' met' : '') : ' none'}" data-key="${key}"><header>${labels[i]} ${d.getDate()}<span data-cell="st">${status}</span></header><div><strong data-cell="a">${row ? fmtHM(hrs * 60) : '--'}</strong><p data-cell="b">${row ? `${fmtB(row.b / 60000)} of layovers` : isToday ? 'Not started' : 'Nothing logged'}</p><div class="meter"><i style="width:${Math.min(100, hrs / targetHrs * 100).toFixed(1)}%"></i></div></div></article>`;
         }
-        const plot = $('weekPlot');
-        const sig = JSON.stringify([DEMO ? Object.keys(weekData) : weekData, targetHrs, from]);
-        if (sig !== weekSig) {
-            weekSig = sig;
-            plot.querySelectorAll('.wk-bar').forEach(n => n.remove());
-            plot.insertAdjacentHTML('beforeend', bars);
-            plot.querySelectorAll('.wk-bar').forEach(b => b.addEventListener('click', () => selectDay(b.dataset.key)));
-            $('weekDays').innerHTML = names;
-            requestAnimationFrame(() => requestAnimationFrame(() => plot.querySelectorAll('.fill').forEach(f => { f.style.height = f.dataset.h; })));
-        }
-        $('weekTargetLabel').innerText = `${Number(targetHrs.toFixed(2))}h target`;
-        const keep = selectedDay && selectedDay >= from && selectedDay <= to ? selectedDay : todayKey;
-        if (keep >= from && keep <= to) selectDay(keep);
+        if (html !== weekSig) { weekSig = html; $('weekPlot').innerHTML = html; }
+        paintTodayLive();
     }
 
     // ------------------------------------------------------------------
@@ -1105,7 +985,7 @@
         return new Date(y, mo - 1, d, h, mi, se);
     }
     function renderSwipes(log) {
-        const trail = $('swipeTrail'), note = $('swipeNote');
+        const trail = $('swipeTrail'), note = $('swipeNote'), box = $('swipeBox');
         const lastIn  = log && log.last_in_str  && log.last_in_str  !== '--:--' ? clockToDate(log.last_in_str)  : null;
         const lastOut = log && log.last_out_str && log.last_out_str !== '--:--' ? clockToDate(log.last_out_str) : null;
         swapText($('lblLastIn'), lastIn ? fmtTime(lastIn) : '--:--');
@@ -1116,15 +996,15 @@
         else if (log && !log.is_manual_override && (swipes.length || lastIn)) outText = 'No OUT yet';
         swapText($('lblLastOut'), outText);
 
-        if (!swipes.length || (log && log.is_manual_override)) { trail.hidden = true; note.hidden = true; trail.innerHTML = ''; return; }
-        let prev = null, html = '<span class="lbl">Swipes</span>';
+        if (!swipes.length || (log && log.is_manual_override)) { box.hidden = true; note.hidden = true; trail.innerHTML = ''; return; }
+        let prev = null, html = '';
         for (const s of swipes) {
             if (prev === 'IN' && s.type === 'IN') html += '<span class="sw-pill miss" title="An OUT swipe is missing here">OUT missing</span>';
             const d = clockToDate(s.time);
             html += `<span class="sw-pill ${s.type === 'IN' ? 'in' : 'out'}">${s.type === 'IN' ? 'In' : 'Out'} ${escapeHtml(d ? fmtTime(d) : s.time)}</span>`;
             prev = s.type;
         }
-        trail.innerHTML = html; trail.hidden = false;
+        trail.innerHTML = html; box.hidden = false;
         const missed = log.missed_out_count || 0;
         if (missed > 0) {
             note.innerHTML = `<strong>${missed === 1 ? 'One OUT swipe is' : missed + ' OUT swipes are'} missing.</strong> The gap between back-to-back INs counts as a break, the way greytHR counts it. If you never stepped out, use Settings → Fix today's times.`;
@@ -1316,7 +1196,6 @@
     // ------------------------------------------------------------------
     // History
     // ------------------------------------------------------------------
-    const stateName = { NOT_STARTED: 'Not started', ACTIVE: 'Active', ON_BREAK: 'On break', COMPLETED: 'Ended' };
     function liveTotals(now = new Date()) {
         let a = accumulatedActiveMs, b = accumulatedBreakMs;
         const anchor = isManualOverride ? lastStateChangeTime : lastScrapedAt;
@@ -1328,14 +1207,22 @@
     }
     function paintTodayLive() {
         if (!currentSavedDate || currentState === 'NOT_STARTED') return;
+        const { a, b } = liveTotals(), st = REMARK[$('hero').dataset.state === 'go' ? 'GO' : currentState] || '';
         const tr = document.querySelector(`#historyBody tr[data-key="${currentSavedDate}"]`);
-        if (!tr) return;
-        const { a, b } = liveTotals();
-        const am = Math.floor(a / 60000), bm = Math.floor(b / 60000);
-        const st = tr.querySelector('[data-cell="st"]'), ac = tr.querySelector('[data-cell="a"]'), bc = tr.querySelector('[data-cell="b"]');
-        if (st) { st.style.setProperty('--fc', REMARK_COLOR[currentState] || '#F3F0E6'); flapRender(st, REMARK[currentState] || currentState, 9); }
-        if (ac) flapRender(ac, `${Math.floor(am/60)}h ${String(am%60).padStart(2, '0')}m`, 7);
-        if (bc) flapRender(bc, `${bm}m`, 4);
+        if (tr) {
+            swapText(tr.querySelector('[data-cell="st"]'), st);
+            swapText(tr.querySelector('[data-cell="a"]'), fmtHM(Math.floor(a / 60000)));
+            swapText(tr.querySelector('[data-cell="b"]'), fmtB(Math.floor(b / 60000)));
+        }
+        const day = document.querySelector(`.day[data-key="${currentSavedDate}"]`);
+        if (day) {
+            const pct = Math.min(100, a / (targetActiveMinutes * 60000) * 100);
+            day.classList.remove('none'); day.classList.toggle('met', pct >= 100);
+            swapText(day.querySelector('[data-cell="st"]'), st);
+            swapText(day.querySelector('[data-cell="a"]'), fmtHM(Math.floor(a / 60000)));
+            swapText(day.querySelector('[data-cell="b"]'), `${fmtB(Math.floor(b / 60000))} of layovers`);
+            day.querySelector('.meter i').style.width = pct.toFixed(1) + '%';
+        }
     }
     async function loadHistory() {
         if (!currentUser) return;
@@ -1349,39 +1236,25 @@
                 .eq('user_id', currentUser.id).order('date_tracked', { ascending: false }).limit(7));
         }
         const body = $('historyBody');
-        if (error || !data || data.length === 0) { body._keys = ''; body.innerHTML = '<tr><td colspan="4" class="empty">No days logged yet. Your first day shows up here once you start.</td></tr>'; return; }
-        const keys = data.map(r => r.date_tracked).join(',');
-        if (body._keys !== keys) { body._keys = keys; body.innerHTML = data.map(row => `<tr data-key="${escapeHtml(row.date_tracked)}">
-                <td><span class="flaps" data-cell="d" role="img"></span></td>
-                <td><span class="flaps" data-cell="st" role="img"></span></td>
-                <td><span class="flaps" data-cell="a" role="img"></span></td>
-                <td><span class="flaps" data-cell="b" role="img"></span></td>
-            </tr>`).join(''); }
-        [...body.querySelectorAll('tr')].forEach((tr, i) => {
-            const row = data[i];
-            const activeMin = Math.round((row.accumulated_active_ms || 0) / 60000);
-            const breakMin  = Math.round((row.accumulated_break_ms  || 0) / 60000);
-            const wide = window.innerWidth >= 560;
-            const day = new Date(row.date_tracked + 'T00:00:00').toLocaleDateString('en-GB', wide ? { weekday: 'short', day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short' }).replace(',', '');
-            const st = tr.querySelector('[data-cell="st"]');
-            st.style.setProperty('--fc', REMARK_COLOR[row.current_state] || '#F3F0E6');
-            flapRender(tr.querySelector('[data-cell="d"]'), day, wide ? 10 : 6);
-            flapRender(st, REMARK[row.current_state] || row.current_state, 9);
-            flapRender(tr.querySelector('[data-cell="a"]'), `${Math.floor(activeMin/60)}h ${String(activeMin%60).padStart(2, '0')}m`, 7);
-            flapRender(tr.querySelector('[data-cell="b"]'), `${breakMin}m`, 4);
-        });
+        if (error) { body.innerHTML = '<tr><td colspan="4">Couldn\'t load your recent days. They will appear once you\'re back online.</td></tr>'; return; }
+        if (!data || data.length === 0) { body.innerHTML = '<tr><td colspan="4">No days logged yet. Your first day shows up here once you start.</td></tr>'; return; }
+        body.innerHTML = data.map(row => {
+            const day = new Date(row.date_tracked + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '');
+            return `<tr data-key="${escapeHtml(row.date_tracked)}"><td class="n">${day}</td><td data-cell="st">${escapeHtml(REMARK[row.current_state] || row.current_state)}</td><td class="n r" data-cell="a">${fmtHM((row.accumulated_active_ms || 0) / 60000)}</td><td class="r" data-cell="b">${fmtB((row.accumulated_break_ms || 0) / 60000)}</td></tr>`;
+        }).join('');
         paintTodayLive();
     }
 
     // ------------------------------------------------------------------
     // Break planner text
     // ------------------------------------------------------------------
-    function renderPlanner(departure, message) {
+    function renderPlanner(departure) {
         const el = $('plannerResult');
-        if (message) { el.innerText = message; return; }
-        if (plannedBreakMin === 0) { el.innerText = "Pick a length to see your new leave time."; return; }
+        $('planner').classList.toggle('hidden', !departure);
+        if (!departure || plannedBreakMin === 0) { swapText(el, ''); return; }
         const d = new Date(departure.getTime() + plannedBreakMin * 60000);
-        el.innerHTML = `Leave at <strong>${escapeHtml(fmtTime(d))}</strong>, ${plannedBreakMin} min later than now.`;
+        const out = `You would leave at <strong>${escapeHtml(fmtTime(d))}</strong>, ${plannedBreakMin} min later. Nothing is saved.`;
+        if (el.innerHTML !== out) el.innerHTML = out;
     }
 
     // ------------------------------------------------------------------
@@ -1389,17 +1262,8 @@
     // ------------------------------------------------------------------
     const HERO_STATE = { NOT_STARTED: 'ns', ACTIVE: 'active', ON_BREAK: 'break', COMPLETED: 'done' };
     const REMARK = { NOT_STARTED: 'Scheduled', ACTIVE: 'On time', ON_BREAK: 'Delayed', COMPLETED: 'Departed', GO: 'Boarding' };
-    const REMARK_COLOR = { NOT_STARTED: '#B9B5AA', ACTIVE: '#43C083', ON_BREAK: '#FFD200', COMPLETED: '#7FAEEB', GO: '#43C083' };
-    function setRemark(key) {
-        const el = $('statusBadge');
-        el.style.setProperty('--fc', REMARK_COLOR[key]);
-        el.classList.toggle('blink', key === 'GO' && !REDUCED);
-        flapRender(el, REMARK[key], 9);
-    }
-    function tickClock() {
-        const n = new Date();
-        flapRender($('nowClock'), `${String(n.getHours()).padStart(2, '0')}:${String(n.getMinutes()).padStart(2, '0')}`);
-    }
+    function setRemark(key) { swapText($('statusBadge'), REMARK[key]); }
+    function tickClock() { swapText($('nowClock'), fmtTime(new Date())); }
 
     function updateUI() {
         checkAndResetNewDay();
@@ -1412,36 +1276,35 @@
 
         if (currentState === "NOT_STARTED") {
             setRemark('NOT_STARTED');
-            if (!accountBlocked) { btnIn.disabled = false; btnBreak.disabled = true; btnBack.disabled = true; btnLogoff.disabled = true; markNext(btnIn); }
-            swapText($('lblFirstIn'), "--:--");
+            if (!accountBlocked) { btnIn.disabled = false; btnBreak.disabled = true; btnBack.disabled = true; btnLogoff.disabled = true; }
             swapText($('lblStandardDeparture'), "--:--");
             countTo($('lblBreakTime'), 0, fmtB);
             countTo($('lblActiveHrs'), 0, fmtH);
-            setCenter("Leave at", "--:--", "");
+            setCenter("Leave", "--:--", "");
+            setStub('--', 0, 0);
             swapText(countdown, "Start your day, or wait for greytHR");
             renderDial(0, 0, targetActiveMinutes * 60000);
-            setStripEnds('--:--', '--:--');
-            renderPlanner(null, "Start your day to plan a break.");
+            setEnds(null, null);
+            renderPlanner(null);
             return;
         }
 
         if (!accountBlocked) {
             if (currentState === "ACTIVE") {
                 setRemark('ACTIVE');
-                btnIn.disabled = true; btnBreak.disabled = false; btnBack.disabled = true; btnLogoff.disabled = false; markNext(null);
+                btnIn.disabled = true; btnBreak.disabled = false; btnBack.disabled = true; btnLogoff.disabled = false;
             } else if (currentState === "ON_BREAK") {
                 setRemark('ON_BREAK');
-                btnIn.disabled = true; btnBreak.disabled = true; btnBack.disabled = false; btnLogoff.disabled = false; markNext(btnBack);
+                btnIn.disabled = true; btnBreak.disabled = true; btnBack.disabled = false; btnLogoff.disabled = false;
             } else if (currentState === "COMPLETED") {
                 setRemark('COMPLETED');
-                btnIn.disabled = true; btnBreak.disabled = true; btnBack.disabled = true; btnLogoff.disabled = true; markNext(null);
+                btnIn.disabled = true; btnBreak.disabled = true; btnBack.disabled = true; btnLogoff.disabled = true;
             }
         } else {
             setRemark(REMARK[currentState] ? currentState : 'NOT_STARTED');
         }
 
         if (firstInTime) {
-            swapText($('lblFirstIn'), fmtTime(firstInTime));
             swapText($('lblStandardDeparture'), fmtTime(new Date(new Date(firstInTime).getTime() + standardShiftHours * 3600 * 1000)));
         } else swapText($('lblStandardDeparture'), '--:--');
 
@@ -1459,10 +1322,11 @@
         if (currentState === "COMPLETED") {
             const t = timeParts(lastStateChangeTime || now);
             setCenter("Day ended at", t.big, t.suffix);
-            swapText(countdown, `${Math.floor(activeMin/60)}h ${activeMin%60}m active`);
+            swapText(countdown, '');
+            setStub('Done', liveActiveMs, breakMin);
             renderDial(liveActiveMs, liveBreakMs, totalShiftMs);
-            setStripEnds(fmtTime(firstInTime), fmtTime(lastStateChangeTime || now));
-            renderPlanner(null, "Your day has ended.");
+            setEnds(firstInTime, lastStateChangeTime || now);
+            renderPlanner(null);
             return;
         }
 
@@ -1472,25 +1336,27 @@
 
         if (viewMode === 0) {
             const t = timeParts(departure);
-            setCenter("Leave at", t.big, t.suffix);
+            setCenter("Leave", t.big, t.suffix);
         } else if (viewMode === 1) {
             const rem = Math.max(0, remMs), h = Math.floor(rem / 3600000), m = Math.floor((rem % 3600000) / 60000);
-            setCenter(reached ? "Target reached" : "Time left", `${h}:${String(m).padStart(2, '0')}`, "LEFT");
+            setCenter(reached ? "Target reached" : "Time left", `${h}:${String(m).padStart(2, '0')}`, "left");
         } else {
             setCenter("Of your target", String(pct), "%");
         }
 
         renderDial(liveActiveMs, liveBreakMs, totalShiftMs, plannedBreakMin * 60000);
-        setStripEnds(fmtTime(firstInTime), fmtTime(new Date(departure.getTime() + plannedBreakMin * 60000)));
+        setEnds(firstInTime, departure);
         renderPlanner(departure);
 
         if (reached) {
             swapText(countdown, "You can leave now");
+            setStub('None', liveActiveMs, breakMin);
             if (!notifiedGoalReachedToday) { notifiedGoalReachedToday = true; maybeNotify("Target reached", "You've reached your active-hours target. You can leave."); }
         } else {
             const s = Math.floor(remMs / 1000), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
             const left = h > 0 ? `${h}h ${m}m` : `${m}m`;
-            swapText(countdown, currentState === "ON_BREAK" ? `${left} to go, paused for break` : `${left} to go`);
+            swapText(countdown, currentState === "ON_BREAK" ? "Paused while you're on a layover" : "");
+            setStub(left, liveActiveMs, breakMin);
             if (remMs <= 15 * 60 * 1000 && !notified15MinToday) { notified15MinToday = true; maybeNotify("15 minutes left", "You're 15 minutes from your active-hours target."); }
         }
     }
