@@ -130,7 +130,7 @@
         .t-stub { position: relative; border-top: 2px dashed #B8ABA8; padding: 18px 20px 20px; }
         .t-stub::before, .t-stub::after { content: ''; position: absolute; z-index: 1; width: 28px; height: 28px; border-radius: 50%; background: var(--concrete); top: -15px; }
         .t-stub::before { left: -14px; } .t-stub::after { right: -14px; }
-        .t-stub .band, .stub-leave { display: none; }
+        .t-stub .band, .stub-total { display: none; }
         .countdown { margin-bottom: 14px; font-weight: 600; color: var(--garnet); }
         .countdown:empty { display: none; }
         .barcode { display: flex; gap: 2px; height: 72px; margin-top: 16px; }
@@ -162,7 +162,8 @@
             .t-stub::before { left: -15px; top: -14px; } .t-stub::after { left: -15px; right: auto; top: auto; bottom: -14px; }
             .t-stub .band { display: flex; padding: 0 28px; font-size: 17px; font-weight: 600; } .t-stub .band svg { display: none; }
             .stub-in { padding: 26px 28px 24px; }
-            .stub-leave { display: block; margin-bottom: 18px; } .stub-leave .tbig { font-size: 62px; color: var(--garnet); }
+            .stub-total { display: block; margin-bottom: 18px; } .stub-total .tbig { font-size: 58px; color: var(--garnet); }
+            .tsub { display: block; margin-top: 6px; font-size: 15px; color: var(--gold-ink); font-weight: 600; } .tsub:empty { display: none; }
             .stub-in .fields { grid-template-columns: auto auto; justify-content: start; gap: 12px 32px; } .stub-in .only-narrow { display: none; }
             .barcode { height: 92px; margin-top: 22px; }
         }
@@ -345,12 +346,12 @@
             <div class="t-stub">
                 <div class="band"><span id="stubDate"></span></div>
                 <div class="stub-in">
-                    <div class="stub-leave"><span class="tcap" id="stubCap">Leave</span><span class="tbig"><span id="stubTime">--:--</span><small id="stubSuffix"></small></span></div>
+                    <div class="stub-total"><span class="tcap">Total hours</span><span class="tbig" id="stubTotal">--</span><span class="tsub" id="stubBreaks"></span></div>
                     <p id="countdownText" class="countdown" aria-live="polite"></p>
                     <dl class="fields">
                         <div class="fld"><dt>Time to go</dt><dd><span id="stubLeft">--</span></dd></div>
                         <div class="fld"><dt>Of target</dt><dd><span id="stubPct">0%</span></dd></div>
-                        <div class="fld gold only-narrow"><dt>Layovers</dt><dd><span id="stubLay">0 min</span></dd></div>
+                        <div class="fld only-narrow"><dt>Total hours</dt><dd><span id="stubLay">--</span></dd></div>
                     </dl>
                     <div class="barcode" id="barcode" aria-hidden="true"></div>
                     <p class="bar-note">Your day. Gold bars are layovers.</p>
@@ -752,16 +753,17 @@
         }
         cls.forEach((c, i) => { const b = box.children[i]; if (b.className !== c) b.className = c; });
     }
-    function setEnds(start, end) {
-        const a = start ? timeParts(start) : { big: '--:--', suffix: '' }, b = end ? timeParts(end) : { big: '--:--', suffix: '' };
+    function setArrival(start) {
+        const a = start ? timeParts(start) : { big: '--:--', suffix: '' };
         swapText($('arrTime'), a.big); swapText($('arrSuffix'), a.suffix);
-        swapText($('stubTime'), b.big); swapText($('stubSuffix'), b.suffix);
-        swapText($('stubCap'), currentState === 'COMPLETED' ? 'Left' : 'Leave');
     }
     function setStub(left, activeMs, breakMin) {
         swapText($('stubLeft'), left);
         swapText($('stubPct'), Math.min(100, Math.round(activeMs / (targetActiveMinutes * 60000) * 100)) + '%');
-        swapText($('stubLay'), fmtB(breakMin));
+        // Total = active + breaks. Same whole minutes as the Active and Layovers fields, so they always add up.
+        const started = currentState !== 'NOT_STARTED', total = started ? fmtHM(Math.floor(activeMs / 60000) + breakMin) : '--';
+        swapText($('stubTotal'), total); swapText($('stubLay'), total);
+        swapText($('stubBreaks'), started ? `${fmtB(breakMin)} in layovers` : '');
     }
 
     // ------------------------------------------------------------------
@@ -1284,7 +1286,7 @@
             setStub('--', 0, 0);
             swapText(countdown, "Start your day, or wait for greytHR");
             renderDial(0, 0, targetActiveMinutes * 60000);
-            setEnds(null, null);
+            setArrival(null);
             renderPlanner(null);
             return;
         }
@@ -1325,7 +1327,7 @@
             swapText(countdown, '');
             setStub('Done', liveActiveMs, breakMin);
             renderDial(liveActiveMs, liveBreakMs, totalShiftMs);
-            setEnds(firstInTime, lastStateChangeTime || now);
+            setArrival(firstInTime);
             renderPlanner(null);
             return;
         }
@@ -1345,7 +1347,7 @@
         }
 
         renderDial(liveActiveMs, liveBreakMs, totalShiftMs, plannedBreakMin * 60000);
-        setEnds(firstInTime, departure);
+        setArrival(firstInTime);
         renderPlanner(departure);
 
         if (reached) {
