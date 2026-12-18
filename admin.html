@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#0A0A0B">
+    <meta name="theme-color" content="#171113">
     <title>Admin · Shift Tracker</title>
     <script>
         // Dark by default, same setting as the tracker page.
@@ -12,152 +12,166 @@
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..700&display=swap" rel="stylesheet">
     <style>
         /* ------------------------------------------------------------------
-           Same "departures board" language as tracker.html.
-           Live Team Status is the main board: one row per person, like
-           flights. Remarks use the same words as the tracker:
-           Scheduled, On time, Delayed (on break), Boarding (target reached),
+           Same "garnet ticket" language as tracker.html. The team is a
+           passenger manifest: one row per person, using the tracker's words.
+           Scheduled, On time, Delayed (on a break), Boarding (target reached),
            Departed (day ended), Cancelled (account turned off).
         ------------------------------------------------------------------- */
         :root {
-            --concrete: #D9DBD4; --panel: #EEEFEA; --panel-2: #E3E5DE; --ink: #16191B; --ink-2: #575D57; --rule: #C4C7BF;
-            --board: #0A0A0B; --board-2: #17191C; --board-edge: #2E3035; --b-ink: #ECE8DC; --b-ink-2: #9A968B;
-            --sign: #FFD200; --b-green: #43C083; --b-blue: #7FAEEB; --b-red: #FF8A84;
-            --green: #1E7F4F; --yellow: #F2C200; --blue: #1F5FAF; --red: #C62E2E;
-            --focus: #1F5FAF; color-scheme: light;
+            --garnet: #7C1228; --gold: #C2924A; --gold-ink: #80581B; --sand: #E9C98F;
+            --paper: #FFFFFF; --p-ink: #1E1719; --p-ink-2: #665B5D; --p-rule: #E2DAD6; --p-off: #D5CCC9; --day-head: #E2D5D0;
+            --concrete: #F1ECEA; --panel: #FFFFFF; --panel-2: #E6DEDB; --ink: #1E1719; --ink-2: #665B5D; --rule: #CFC4C1;
+            --cta: #7C1228; --cta-ink: #FFFFFF;
+            --board: #2A1F22; --board-edge: #4C4043; --b-ink: #F5EFEC; --led: #C2924A;
+            --green: #1E7F4F; --yellow: #E9C98F; --on-yellow: #1E1719; --red: #B3261E;
+            --t-green: #D9E9DF; --t-yellow: #F3E3C3; --t-red: #F6DAD7;
+            --focus: #7C1228; color-scheme: light;
         }
         @media (prefers-color-scheme: dark) {
             :root:not([data-theme="light"]) {
-                --concrete: #101113; --panel: #18191C; --panel-2: #212327; --ink: #ECEBE6; --ink-2: #9EA19A; --rule: #2C2E33;
-                --green: #3FB57A; --blue: #78A7E8; --red: #EE6B66; --focus: #78A7E8; color-scheme: dark;
+                --concrete: #171113; --panel: #221A1D; --panel-2: #2E2427; --ink: #F5EFEC; --ink-2: #B9ABAD; --rule: #4C4043;
+                --day-head: #EFE7E3; --cta: #E9C98F; --cta-ink: #1E1719; --green: #5CC995; --red: #F08A85;
+                --t-green: #1D3A2C; --t-yellow: #43341C; --t-red: #46201F; --focus: #E9C98F; color-scheme: dark;
             }
         }
         :root[data-theme="dark"] {
-            --concrete: #101113; --panel: #18191C; --panel-2: #212327; --ink: #ECEBE6; --ink-2: #9EA19A; --rule: #2C2E33;
-            --green: #3FB57A; --blue: #78A7E8; --red: #EE6B66; --focus: #78A7E8; color-scheme: dark;
+            --concrete: #171113; --panel: #221A1D; --panel-2: #2E2427; --ink: #F5EFEC; --ink-2: #B9ABAD; --rule: #4C4043;
+            --day-head: #EFE7E3; --cta: #E9C98F; --cta-ink: #1E1719; --green: #5CC995; --red: #F08A85;
+            --t-green: #1D3A2C; --t-yellow: #43341C; --t-red: #46201F; --focus: #E9C98F; color-scheme: dark;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-        body { font-family: 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 15px; line-height: 1.5; background: var(--concrete); color: var(--ink); min-height: 100vh; padding-bottom: 40px; font-variant-numeric: tabular-nums; }
+        html { -webkit-text-size-adjust: 100%; }
+        body { font-family: 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 15px; line-height: 1.5; background: var(--concrete); color: var(--ink); min-height: 100vh; padding-bottom: 48px; font-variant-numeric: tabular-nums; }
         button, select, input { font-family: inherit; }
         :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-        .shell { max-width: 1240px; margin: 0 auto; padding: 0 16px; }
+        .shell { max-width: 1192px; margin: 0 auto; padding: 0 16px; }
 
-        /* top bar */
-        .bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 0 12px; }
-        .who { display: flex; align-items: center; gap: 12px; min-width: 0; }
-        .mark { flex: none; width: 40px; height: 40px; border-radius: 8px; background: var(--board); color: var(--sign); display: grid; place-items: center; font-weight: 700; font-size: 18px; font-stretch: 75%; }
-        .who-name { font-weight: 600; font-size: 15px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .who-role { font-size: 13px; color: var(--ink-2); line-height: 1.2; }
-        .bar-actions { display: flex; gap: 6px; flex: none; }
-        .pill { min-height: 38px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--rule); background: transparent; color: var(--ink); font-weight: 500; font-size: 14px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
-        .pill:hover { background: var(--panel); border-color: var(--ink-2); }
-        .pill.solid { background: var(--ink); color: var(--concrete); border-color: var(--ink); }
+        .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; padding: 18px 0; }
+        .brand { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px; min-width: 0; color: var(--ink-2); }
+        .brand b { font-weight: 600; font-size: 17px; color: var(--ink); }
+        .bar-actions { display: flex; gap: 8px; }
+        .pill { min-height: 44px; padding: 0 14px; border-radius: 6px; border: 1px solid var(--rule); background: transparent; color: var(--ink); font-weight: 600; font-size: 15px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+        .pill:hover { border-color: var(--ink-2); }
         .demo-flag { display: none; margin: 0 0 10px; font-size: 13px; color: var(--ink-2); }
         body.demo .demo-flag { display: block; }
 
-        /* boards */
-        .board { background: var(--board); color: var(--b-ink); border-radius: 12px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--board-edge); min-width: 0; }
-        .board-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 20px; background: var(--sign); color: #111; }
-        .bh-title { display: flex; align-items: center; gap: 12px; min-width: 0; }
-        .bh-title svg { width: 30px; height: 30px; flex: none; }
-        .bh-name { font-weight: 800; font-stretch: 68%; font-size: 26px; line-height: 1; }
-        .bh-sub { font-size: 13px; font-weight: 500; line-height: 1.3; }
-        .bh-clock { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; flex: none; }
-        .bh-clock .flaps { --fs: 22px; }
-        @media (max-width: 560px) { .bh-name { font-size: 22px; } .bh-sub { display: none; } .bh-clock .flaps { --fs: 17px; } .board-head { padding: 10px 14px; } .board-scroll { padding: 6px 14px 4px; } table.fids .flaps { --fs: 14px; } }
-        .board-scroll { overflow-x: auto; padding: 6px 20px 4px; }
-        .board-foot { padding: 12px 20px 16px; border-top: 1px solid var(--board-edge); font-size: 13.5px; color: var(--b-ink-2); }
+        /* ---- paper tickets: white in both themes ---- */
+        .ticket { --ink: #1E1719; --ink-2: #665B5D; --rule: #CFC4C1; --green: #1E7F4F; --red: #B3261E; --focus: var(--garnet); color-scheme: light; background: var(--paper); color: var(--ink); border-radius: 12px; overflow: hidden; }
+        .ticket + .ticket, .tools { margin-top: 20px; }
+        .band { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; padding: 10px 20px; background: var(--garnet); color: #FFFFFF; }
+        .band > * { position: relative; }
+        .band svg { display: none; position: absolute; left: 24%; top: 0; width: 56%; height: 100%; fill: none; stroke: #F3C9A0; stroke-opacity: .45; -webkit-mask-image: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent); mask-image: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent); }
+        .band h1, .band h2 { flex: none; font-size: 20px; font-weight: 700; font-stretch: 85%; line-height: 1.2; }
+        .band span { color: var(--sand); font-weight: 600; text-align: right; }
+        .t-body { padding: 18px 20px; }
+        .counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 12px 20px; padding-bottom: 18px; }
+        .counts dt { font-size: 14px; color: var(--ink-2); }
+        .counts dd { font-size: 30px; font-weight: 700; font-stretch: 75%; line-height: 1.15; }
+        .counts .hot dd { color: var(--garnet); }
+        .tear { position: relative; border-top: 2px dashed #B8ABA8; padding: 18px 20px 20px; color: var(--ink-2); }
+        .tear::before, .tear::after { content: ''; position: absolute; top: -15px; width: 28px; height: 28px; border-radius: 50%; background: var(--concrete); }
+        .tear::before { left: -14px; } .tear::after { right: -14px; }
 
-        table.fids { width: 100%; border-collapse: separate; border-spacing: 0 7px; }
-        table.fids th { text-align: left; font-size: 12.5px; font-weight: 600; color: var(--sign); padding: 8px 14px 0 0; white-space: nowrap; }
-        table.fids td { padding: 0 14px 0 0; vertical-align: top; white-space: nowrap; }
-        table.fids td.empty { color: var(--b-ink-2); font-size: 14px; padding: 12px 0; white-space: normal; }
-        table.fids .flaps { --fs: 17px; }
-        .cell-sub { display: block; margin-top: 3px; font-size: 12.5px; color: var(--b-ink-2); }
-        .cell-sub.bad { color: var(--b-red); font-weight: 600; }
-        .swipe-text { font-size: 13px; color: var(--b-ink-2); line-height: 1.45; padding-top: 2px; display: block; }
-        .swipe-text b { color: var(--b-ink); font-weight: 600; }
+        table.list { width: 100%; border-collapse: collapse; }
+        table.list th { text-align: left; font-weight: 500; font-size: 14px; color: var(--ink-2); padding: 0 16px 8px 0; white-space: nowrap; }
+        table.list td { padding: 13px 16px 13px 0; border-top: 1px solid var(--p-rule); vertical-align: middle; }
+        table.list th:last-child, table.list td:last-child { padding-right: 0; }
+        table.list .r { text-align: right; }
+        table.list td.empty { color: var(--ink-2); padding: 20px 0; }
+        .who { font-weight: 600; font-size: 16px; }
+        .who small { display: block; font-size: 14px; font-weight: 400; color: var(--ink-2); }
+        .who small.bad { color: var(--red); font-weight: 600; }
+        .leave { font-size: 27px; font-weight: 700; font-stretch: 75%; line-height: 1.1; color: var(--garnet); white-space: nowrap; }
+        .leave small { font-size: .55em; margin-left: .2em; }
+        .leave.dim { color: var(--ink-2); }
+        .num { font-weight: 600; white-space: nowrap; }
+        .num.gold { color: var(--gold-ink); }
+        .num.pos { color: var(--green); } .num.neg { color: var(--red); }
+        .meter { display: block; width: 120px; max-width: 100%; height: 5px; margin-top: 6px; background: #E9E1DD; }
+        .meter i { display: block; height: 100%; background: #B5808B; }
+        .meter.met i { background: var(--garnet); }
+        .sw { font-size: 14px; color: var(--ink-2); line-height: 1.45; }
+        .sw b { font-weight: 600; color: var(--ink); white-space: nowrap; }
+        .st { display: inline-block; padding: 3px 10px; border-radius: 5px; font-weight: 600; white-space: nowrap; background: #F1EAE7; color: var(--ink); }
+        .st.ACTIVE { background: #DDEDE3; color: #14573A; } .st.ON_BREAK { background: var(--sand); }
+        .st.GO { background: var(--garnet); color: #FFFFFF; } .st.OFF { background: #F6DAD7; color: #8E1C15; }
 
-        /* split-flap tiles (same as tracker) */
-        .flaps { --fs: 22px; display: inline-flex; gap: calc(var(--fs) * .07); font-weight: 700; font-stretch: 68%; font-size: var(--fs); line-height: 1; vertical-align: bottom; }
-        .flap { position: relative; flex: none; width: calc(var(--fs) * .8); height: calc(var(--fs) * 1.3); border-radius: calc(var(--fs) * .07 + 1px); color: var(--fc, #F3F0E6); perspective: calc(var(--fs) * 5); box-shadow: 0 1px 0 rgba(0,0,0,.7); }
-        .flap .h { position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; backface-visibility: hidden; }
-        .flap .t { top: 0; background: #26272A; border-radius: inherit; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
-        .flap .b { bottom: 0; background: #1D1E20; border-radius: inherit; border-top-left-radius: 0; border-top-right-radius: 0; }
-        .flap .h span { position: absolute; left: 0; right: 0; height: 200%; font-size: .8em; display: flex; align-items: center; justify-content: center; }
-        .flap .t span { top: 0; } .flap .b span { bottom: 0; }
-        .flap::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; margin-top: -.5px; background: #000; z-index: 3; }
-        .flap .ft { z-index: 2; transform-origin: 50% 100%; animation: ftop 45ms ease-in forwards; }
-        .flap .fb { z-index: 2; transform-origin: 50% 0; transform: rotateX(90deg); animation: fbot 45ms ease-out 45ms forwards; }
-        @keyframes ftop { to { transform: rotateX(-90deg); } }
-        @keyframes fbot { to { transform: rotateX(0deg); } }
-        .flaps.blink { animation: blink 1.1s steps(2, jump-none) infinite; }
-        @keyframes blink { 50% { opacity: .35; } }
+        .lamp { font-weight: 600; color: var(--ink); }
+        .lamp::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 9px; border-radius: 50%; background: var(--green); }
+        .lamp[data-state="warn"]::before { background: var(--gold); } .lamp[data-state="bad"]::before { background: var(--red); }
+        .fail-chip { display: inline-block; margin: 8px 6px 0 0; padding: 3px 10px; border-radius: 5px; background: #F6DAD7; color: #8E1C15; font-size: 14px; font-weight: 600; }
 
-        /* sync agent line in the board foot */
-        .lamp { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: var(--b-ink); }
-        .lamp::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--lc, var(--b-ink-2)); box-shadow: 0 0 8px var(--lc, transparent); }
-        .lamp[data-state="ok"] { --lc: var(--b-green); } .lamp[data-state="warn"] { --lc: var(--sign); } .lamp[data-state="bad"] { --lc: var(--b-red); }
-        .fail-chip { display: inline-block; margin: 6px 6px 0 0; padding: 2px 9px; border-radius: 5px; background: rgba(255,138,132,.14); color: var(--b-red); font-size: 12.5px; font-weight: 600; }
-
-        /* layout */
-        .grid { display: grid; gap: 14px; margin-top: 14px; }
-        .col { display: grid; gap: 14px; align-content: start; min-width: 0; }
-        @media (min-width: 960px) { .grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-top: 16px; } .col { gap: 16px; } }
-
-        .panel { background: var(--panel); border-radius: 10px; padding: 18px; min-width: 0; }
-        h2 { font-weight: 650; font-size: 19px; font-stretch: 80%; line-height: 1.2; }
-        .sub { font-size: 13px; color: var(--ink-2); margin: 2px 0 14px; max-width: 64ch; }
-        .field { display: block; margin-bottom: 12px; }
-        .field-label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 4px; }
-        .field-hint { display: block; font-size: 13px; color: var(--ink-2); margin: -2px 0 6px; }
-        .fields-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-        .fields-row.three { grid-template-columns: 1fr 1fr 1fr; }
-        @media (max-width: 520px) { .fields-row.three { grid-template-columns: 1fr 1fr; } }
-        select, input[type="time"], input[type="number"], input[type="date"] { width: 100%; min-height: 46px; padding: 9px 12px; font: 500 16px 'Archivo', system-ui, sans-serif; border: 1px solid var(--rule); border-radius: 6px; background: var(--concrete); color: var(--ink); }
-        select:focus-visible, input:focus-visible { outline: none; border-color: var(--focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 30%, transparent); }
-        .btn { min-height: 46px; padding: 0 20px; border: 0; border-radius: 6px; background: var(--ink); color: var(--concrete); font-weight: 600; font-size: 15px; cursor: pointer; transition: transform .12s; }
-        .btn:active { transform: scale(.98); }
-        .btn.sign { background: var(--sign); color: #111; }
-        .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--rule); }
-        .btn.ghost:hover { border-color: var(--ink-2); }
-        .btn.full { width: 100%; }
-        .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
-        .btn-row .btn { flex: 1; }
-        .chip { min-height: 36px; padding: 0 14px; border-radius: 6px; border: 1px solid var(--rule); background: transparent; color: var(--ink); font-weight: 500; font-size: 14px; cursor: pointer; }
+        .filters { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; padding-bottom: 22px; }
+        .filters .field { margin: 0; flex: 1 1 150px; }
+        .filters .field-label { font-size: 14px; font-weight: 500; color: var(--ink-2); }
+        .chip { min-height: 48px; padding: 0 16px; border-radius: 6px; border: 1px solid var(--rule); background: transparent; color: var(--ink); font-weight: 600; font-size: 15px; cursor: pointer; }
         .chip:hover { border-color: var(--ink-2); }
-        .chip[aria-pressed="true"] { background: var(--sign); color: #111; border-color: var(--sign); }
-
-        /* user management */
-        .users { width: 100%; border-collapse: collapse; font-size: 14px; }
-        .users th { text-align: left; font-weight: 500; font-size: 13px; color: var(--ink-2); padding: 0 10px 8px 0; }
-        .users td { padding: 10px 10px 10px 0; border-top: 1px solid var(--rule); vertical-align: middle; }
-        .users .email { display: block; font-size: 12.5px; color: var(--ink-2); }
-        .tag { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; white-space: nowrap; }
-        .tag::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--ink-2); }
-        .tag.on::before { background: var(--green); } .tag.off::before { background: var(--red); } .tag.admin::before { background: var(--yellow); }
-        .row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
-        .mini { min-height: 32px; padding: 0 10px; border-radius: 6px; border: 1px solid var(--rule); background: transparent; color: var(--ink); font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap; }
-        .mini:hover { border-color: var(--ink-2); }
-        .mini.danger { color: var(--red); border-color: color-mix(in srgb, var(--red) 55%, transparent); }
+        .chip[aria-pressed="true"] { background: var(--sand); border-color: var(--sand); }
         .table-wrap { overflow-x: auto; }
 
-        .note { font-size: 12.5px; color: var(--b-ink-2); }
-        .summary-actions { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; padding: 14px 20px 0; }
-        .summary-actions .field { margin: 0; flex: 1 1 140px; }
-        .summary-actions .field-label { color: var(--b-ink); font-size: 13px; }
-        .summary-actions input { background: var(--board-2); border-color: var(--board-edge); color: var(--b-ink); color-scheme: dark; }
-        .summary-actions .chip { color: var(--b-ink); border-color: var(--board-edge); min-height: 46px; }
-        .summary-actions .chip[aria-pressed="true"] { color: #111; border-color: var(--sign); }
-        .summary-actions .btn.ghost { color: var(--b-ink); border-color: var(--board-edge); }
+        .tools { display: grid; gap: 20px; }
+        .tools .ticket { margin: 0; }
+        .stack { display: grid; gap: 20px; align-content: start; min-width: 0; }
+        .stack .ticket { margin: 0; }
+        .sub { color: var(--ink-2); margin-bottom: 18px; max-width: 62ch; }
+        .field { display: block; margin-bottom: 16px; }
+        .field-label { display: block; font-weight: 600; margin-bottom: 2px; }
+        .field-hint { display: block; font-size: 14px; line-height: 1.4; color: var(--ink-2); margin-bottom: 6px; }
+        .fields-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0 12px; }
+        .field { min-width: 0; } .filters .field input { min-width: 0; }
+        .fields-row.three { grid-template-columns: repeat(auto-fit, minmax(138px, 1fr)); }
+        select, input[type="time"], input[type="number"], input[type="date"] { width: 100%; min-height: 48px; padding: 9px 12px; font: 500 16px 'Archivo', system-ui, sans-serif; border: 1px solid var(--rule); border-radius: 6px; background: #FFFFFF; color: var(--ink); }
+        select:focus-visible, input:focus-visible { outline: none; border-color: var(--focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 30%, transparent); }
+        .btn { min-height: 48px; padding: 0 20px; border: 1px solid var(--garnet); border-radius: 6px; background: var(--garnet); color: #FFFFFF; font-weight: 600; font-size: 15px; cursor: pointer; transition: transform .12s; }
+        .btn:hover { background: #651022; } .btn:active { transform: scale(.98); }
+        .btn.ghost { background: transparent; color: var(--ink); border-color: var(--rule); }
+        .btn.ghost:hover { border-color: var(--ink-2); }
+        .btn.full { width: 100%; }
+
+        .people { list-style: none; }
+        .people li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 14px 0; border-top: 1px solid var(--p-rule); }
+        .people li:last-child { padding-bottom: 0; }
+        .people .who { flex: 1 1 190px; min-width: 0; overflow-wrap: anywhere; }
+        .row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+        .mini { min-height: 44px; padding: 0 13px; border-radius: 6px; border: 1px solid var(--rule); background: transparent; color: var(--ink); font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+        .mini:hover { border-color: var(--ink-2); }
+        .mini.danger { color: var(--red); border-color: #DDA6A2; }
+
+        @media (min-width: 700px) {
+            .band { min-height: 76px; padding: 10px 32px; } .band h1, .band h2 { font-size: 23px; } .band svg { display: block; }
+            .tools .band svg { display: none; }
+            .t-body { padding: 24px 32px 26px; } .tear { padding: 20px 32px 24px; }
+        }
+        @media (min-width: 1000px) { .tools { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+        /* the manifest turns into cards on small screens */
+        @media (max-width: 899px) {
+            #team thead { display: none; }
+            #team, #team tbody { display: block; }
+            #team tr { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; padding: 16px 0; border-top: 1px solid var(--p-rule); }
+            #team tr.msg { display: block; }
+            #team td { display: block; padding: 0; border: 0; }
+            #team td[data-l]::before { content: attr(data-l); display: block; font-size: 14px; font-weight: 400; color: var(--ink-2); }
+            #team .c-name { order: -2; } #team .c-st { order: -1; text-align: right; } #team .c-sw { grid-column: 1 / -1; }
+        }
+
+        @media (max-width: 699px) {
+            .band span { font-size: 14px; }
+            #totals thead { display: none; } #totals, #totals tbody { display: block; }
+            #totals tr { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 8px 16px; padding: 14px 0; border-top: 1px solid var(--p-rule); }
+            #totals td { display: block; padding: 0; border: 0; text-align: left; }
+            #totals td:first-child, #totals td.empty { grid-column: 1 / -1; }
+            #totals td[data-l]::before { content: attr(data-l); display: block; font-size: 14px; font-weight: 400; color: var(--ink-2); }
+            .filters .chip, .filters .btn { flex: 1 1 40%; }
+        }
 
         #accessDenied { display: none; max-width: 420px; margin: 80px auto; text-align: center; }
-        #accessDenied h2 { margin-bottom: 6px; }
+        #accessDenied h2 { margin-bottom: 6px; font-size: 23px; font-stretch: 85%; }
 
-        #toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 12px); opacity: 0; z-index: 60; max-width: calc(100% - 32px); padding: 10px 18px; border-radius: 6px; background: var(--board); color: var(--b-ink); box-shadow: inset 0 0 0 1px var(--board-edge); font-weight: 500; font-size: 14px; pointer-events: none; transition: opacity .2s, transform .2s; }
+        #toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 12px); opacity: 0; z-index: 60; max-width: calc(100% - 32px); padding: 10px 18px; border-radius: 6px; background: var(--board); color: var(--b-ink); box-shadow: inset 0 0 0 1px var(--board-edge); font-weight: 500; pointer-events: none; transition: opacity .2s, transform .2s; }
         #toast.show { opacity: 1; transform: translate(-50%, 0); }
 
         @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
@@ -173,49 +187,64 @@
 <div class="shell" id="adminApp" style="display:none;">
 
     <header class="bar">
-        <div class="who">
-            <div class="mark" id="lblAdminInitial" aria-hidden="true">·</div>
-            <div style="min-width:0;">
-                <div class="who-name" id="lblAdminName">Loading…</div>
-                <div class="who-role">Administrator</div>
-            </div>
-        </div>
+        <div class="brand"><b>Shift tracker</b><span>Admin, <span id="lblAdminName">loading…</span></span></div>
         <div class="bar-actions">
             <a href="tracker.html" class="pill">My tracker</a>
-            <button class="pill solid" onclick="handleLogout()">Log out</button>
+            <button class="pill" onclick="handleLogout()">Log out</button>
         </div>
     </header>
 
     <p class="demo-flag">Demo mode with sample data. Nothing you do here is saved.</p>
 
-    <!-- ============ main board: everyone today ============ -->
-    <section class="board" aria-labelledby="hTeam">
-        <div class="board-head">
-            <div class="bh-title">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2.5 19h19v2h-19zM22.07 9.64c-.21-.8-1.04-1.28-1.84-1.06L14.92 10 8 3.57l-1.93.51 4.14 7.17-4.97 1.33-1.97-1.54-1.45.39 2.59 4.49L21 11.49c.81-.23 1.28-1.05 1.07-1.85"/></svg>
-                <div>
-                    <h2 class="bh-name" id="hTeam">Team departures</h2>
-                    <div class="bh-sub"><span id="todayLabel">Today</span>, updates every 15 seconds</div>
-                </div>
-            </div>
-            <div class="bh-clock">Now <span class="flaps" id="nowClock" role="img" aria-label=""></span></div>
+    <!-- ============ manifest: everyone today ============ -->
+    <section class="ticket" aria-labelledby="hTeam">
+        <div class="band">
+            <svg viewBox="0 0 900 76" preserveAspectRatio="none" aria-hidden="true"><path d="M0 8C270 114 558 -46 900 57"/><path d="M0 18C270 102 558 -33 900 51"/><path d="M0 29C270 90 558 -20 900 45"/><path d="M0 40C270 78 558 -7 900 39"/><path d="M0 50C270 65 558 6 900 33"/><path d="M0 61C270 53 558 19 900 27"/><path d="M0 71C270 41 558 32 900 21"/><path d="M0 82C270 29 558 45 900 14"/><path d="M0 93C270 17 558 58 900 8"/></svg>
+            <h1 id="hTeam">Team manifest</h1>
+            <span><span id="todayLabel">Today</span> <span id="nowClock"></span></span>
         </div>
-        <div class="board-scroll">
-            <table class="fids">
-                <thead><tr><th>Leave at</th><th>Employee</th><th>Remarks</th><th>Active</th><th>Breaks</th><th>Swipes</th><th>Target</th></tr></thead>
-                <tbody id="teamBody"><tr><td colspan="7" class="empty">Loading…</td></tr></tbody>
+        <div class="t-body">
+            <dl class="counts" id="counts"></dl>
+            <table class="list" id="team">
+                <thead><tr><th>Leave</th><th>Passenger</th><th>Status</th><th>Active</th><th>Layovers</th><th>Swipes</th></tr></thead>
+                <tbody id="teamBody"><tr class="msg"><td colspan="6" class="empty">Loading…</td></tr></tbody>
             </table>
         </div>
-        <div class="board-foot" id="syncHealthCard">
-            <div id="syncHealthBody">Checking the sync agent…</div>
-        </div>
+        <div class="tear" id="syncHealthCard"><div id="syncHealthBody">Checking the sync agent…</div></div>
     </section>
 
-    <div class="grid">
-        <div class="col">
-            <section class="panel" aria-labelledby="hCorrect">
-                <h2 id="hCorrect">Fix someone's times</h2>
-                <p class="sub">Uses the same maths as "Fix today's times" on the tracker, applied for them. Saving pauses auto-sync for that person on that day.</p>
+    <!-- ============ totals for a range ============ -->
+    <section class="ticket" aria-labelledby="hSummary">
+        <div class="band">
+            <svg viewBox="0 0 900 76" preserveAspectRatio="none" aria-hidden="true"><path d="M0 8C270 114 558 -46 900 57"/><path d="M0 18C270 102 558 -33 900 51"/><path d="M0 29C270 90 558 -20 900 45"/><path d="M0 40C270 78 558 -7 900 39"/><path d="M0 50C270 65 558 6 900 33"/><path d="M0 61C270 53 558 19 900 27"/><path d="M0 71C270 41 558 32 900 21"/><path d="M0 82C270 29 558 45 900 14"/><path d="M0 93C270 17 558 58 900 8"/></svg>
+            <h2 id="hSummary">Team totals</h2>
+            <span id="summaryRangeLabel"></span>
+        </div>
+        <div class="t-body">
+            <div class="filters">
+                <button class="chip" type="button" id="chipWeek" aria-pressed="false" onclick="setSummaryRange('week')">This week</button>
+                <button class="chip" type="button" id="chipMonth" aria-pressed="false" onclick="setSummaryRange('month')">This month</button>
+                <label class="field"><span class="field-label">From</span><input type="date" id="summaryFrom"></label>
+                <label class="field"><span class="field-label">To</span><input type="date" id="summaryTo"></label>
+                <button class="btn" onclick="generateSummary()">Show totals</button>
+                <button class="btn ghost" onclick="exportSummaryCsv()">Export CSV</button>
+            </div>
+            <div class="table-wrap">
+                <table class="list" id="totals">
+                    <thead><tr><th>Passenger</th><th class="r">Days</th><th class="r">Active</th><th class="r">Layovers</th><th class="r">Per day</th><th class="r">Against target</th></tr></thead>
+                    <tbody id="summaryBody"><tr><td colspan="6" class="empty">Pick a range to see totals.</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+        <div class="tear">Against target compares active hours with each person's daily target multiplied by the days they logged. Plus means ahead, minus means behind.</div>
+    </section>
+
+    <div class="tools">
+        <div class="stack">
+            <section class="ticket" aria-labelledby="hCorrect">
+                <div class="band"><h2 id="hCorrect">Fix someone's times</h2></div>
+                <div class="t-body">
+                <p class="sub">Works like "Fix today's times" on the tracker, but for them. Saving pauses auto-sync for that person on that day.</p>
                 <label class="field">
                     <span class="field-label">Person</span>
                     <select id="correctUserSelect"></select>
@@ -230,61 +259,32 @@
                     <span class="field-hint">In decimal hours, for example 7.25 for 7h 15m</span>
                     <input type="number" id="correctActiveHrs" step="0.001" min="0" max="24" placeholder="7.25">
                 </label>
-                <button class="btn sign full" onclick="applyAdminCorrection()">Save times</button>
+                <button class="btn full" onclick="applyAdminCorrection()">Save times</button>
+                </div>
             </section>
 
-            <section class="panel" aria-labelledby="hExport">
-                <h2 id="hExport">Export timesheet</h2>
+            <section class="ticket" aria-labelledby="hExport">
+                <div class="band"><h2 id="hExport">Export timesheet</h2></div>
+                <div class="t-body">
                 <p class="sub">Downloads a CSV with every person's days in the range.</p>
                 <div class="fields-row">
                     <label class="field"><span class="field-label">From</span><input type="date" id="exportFrom"></label>
                     <label class="field"><span class="field-label">To</span><input type="date" id="exportTo"></label>
                 </div>
                 <button class="btn full" onclick="exportCsv()">Export CSV</button>
+                </div>
             </section>
         </div>
-
-        <div class="col">
-            <section class="panel" aria-labelledby="hUsers">
-                <h2 id="hUsers">People</h2>
+        <div class="stack">
+            <section class="ticket" aria-labelledby="hUsers">
+                <div class="band"><h2 id="hUsers">People</h2></div>
+                <div class="t-body">
                 <p class="sub">Turn accounts on or off, and choose who can open this page.</p>
-                <div class="table-wrap">
-                    <table class="users">
-                        <thead><tr><th>Name</th><th>Role</th><th>Account</th><th></th></tr></thead>
-                        <tbody id="usersBody"><tr><td colspan="4">Loading…</td></tr></tbody>
-                    </table>
+                <ul class="people" id="usersBody"><li>Loading…</li></ul>
                 </div>
             </section>
         </div>
     </div>
-
-    <!-- ============ second board: totals for a range ============ -->
-    <section class="board" aria-labelledby="hSummary" style="margin-top:16px;">
-        <div class="board-head">
-            <div class="bh-title">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2.5 19h19v2h-19zM9.17 13.36l4.35 1.16 5.31 1.42c.8.21 1.62-.26 1.84-1.06.21-.8-.26-1.62-1.06-1.84l-5.31-1.42-2.76-9.02L10.12 2v8.28L5.15 8.95l-.93-2.32-1.45-.39v5.17z"/></svg>
-                <div>
-                    <h2 class="bh-name" id="hSummary">Team totals</h2>
-                    <div class="bh-sub" id="summaryRangeLabel">Totals per person for a date range</div>
-                </div>
-            </div>
-        </div>
-        <div class="summary-actions">
-            <button class="chip" type="button" id="chipWeek" aria-pressed="false" onclick="setSummaryRange('week')">This week</button>
-            <button class="chip" type="button" id="chipMonth" aria-pressed="false" onclick="setSummaryRange('month')">This month</button>
-            <label class="field"><span class="field-label">From</span><input type="date" id="summaryFrom"></label>
-            <label class="field"><span class="field-label">To</span><input type="date" id="summaryTo"></label>
-            <button class="btn sign" onclick="generateSummary()">Show totals</button>
-            <button class="btn ghost" onclick="exportSummaryCsv()">Export CSV</button>
-        </div>
-        <div class="board-scroll">
-            <table class="fids">
-                <thead><tr><th>Employee</th><th>Days</th><th>Active</th><th>Breaks</th><th>Per day</th><th>Against target</th></tr></thead>
-                <tbody id="summaryBody"><tr><td colspan="6" class="empty">Pick a range to see totals.</td></tr></tbody>
-            </table>
-        </div>
-        <div class="board-foot note">Against target compares active hours with each person's daily target multiplied by the days they logged. Plus means ahead, minus means behind.</div>
-    </section>
 </div>
 
 <div id="toast" role="status" aria-live="polite"></div>
@@ -296,7 +296,6 @@
     // ?demo swaps Supabase for an in-memory client with sample data.
     const DEMO = new URLSearchParams(location.search).has('demo');
     const sb = DEMO ? demoClient() : supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-    const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     let currentUser = null;
     let allProfiles = [];
@@ -311,8 +310,11 @@
         return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     }
     function csvEscape(val) { const s = String(val ?? ''); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }
-    const hhmm = d => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-    const fmtClock = d => new Date(d).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    const fmtClock = d => new Date(d).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).toLowerCase();
+    // "16:31:44" from greytHR becomes "4:31 pm"
+    const fmtSwipe = s => { const m = /^(\d{1,2}):(\d{2})(?::\d{2})?$/.exec(String(s).trim()); return m ? fmtClock(new Date(2000, 0, 1, +m[1], +m[2])) : s; };
+    const fmtMin = m => m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m} min`;
+    function setHtml(el, html) { if (el._h !== html) { el._h = html; el.innerHTML = html; } }
 
     let toastTimer = null;
     function toast(msg) {
@@ -321,51 +323,9 @@
         clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
     }
 
-    // ------------------------------------------------------------------
-    // Split-flap tiles (same as tracker.html)
-    // ------------------------------------------------------------------
-    const FLAP_SET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-    const escC = c => c === '&' ? '&amp;' : c === '<' ? '&lt;' : c === '>' ? '&gt;' : c;
-    function makeTile() {
-        const el = document.createElement('span'); el.className = 'flap'; el._c = ' ';
-        el.innerHTML = '<span class="h t"><span> </span></span><span class="h b"><span> </span></span>';
-        return el;
-    }
-    function flipOnce(tile, next) {
-        const prev = tile._c; if (prev === next) return;
-        tile.querySelectorAll('.ft, .fb').forEach(e => e.remove());
-        const t = tile.children[0].firstChild, b = tile.children[1].firstChild;
-        t.textContent = next; b.textContent = prev; tile._c = next;
-        if (REDUCED) { b.textContent = next; return; }
-        tile.insertAdjacentHTML('beforeend', `<span class="h t ft"><span>${escC(prev)}</span></span><span class="h b fb"><span>${escC(next)}</span></span>`);
-        clearTimeout(tile._cl);
-        tile._cl = setTimeout(() => { b.textContent = tile._c; tile.querySelectorAll('.ft, .fb').forEach(e => e.remove()); }, 92);
-    }
-    function flipTo(tile, ch, i) {
-        if (tile._target === ch) return;
-        tile._target = ch; clearTimeout(tile._tm);
-        if (REDUCED) { flipOnce(tile, ch); return; }
-        const steps = []; const n = 2 + (i % 3);
-        for (let k = 0; k < n; k++) steps.push(FLAP_SET[Math.floor(Math.random() * FLAP_SET.length)]);
-        steps.push(ch);
-        let k = 0;
-        const go = () => { flipOnce(tile, steps[k++]); if (k < steps.length) tile._tm = setTimeout(go, 100); };
-        tile._tm = setTimeout(go, i * 35);
-    }
-    function flapRender(host, text, minLen = 0, maxLen = 0) {
-        text = String(text ?? '').toUpperCase();
-        if (maxLen && text.length > maxLen) text = text.slice(0, maxLen);
-        text = text.padEnd(minLen, ' ');
-        if (host._t === text) return;
-        host._t = text; host.setAttribute('aria-label', text.trim());
-        while (host.children.length < text.length) host.appendChild(makeTile());
-        while (host.children.length > text.length) host.lastChild.remove();
-        [...text].forEach((ch, i) => flipTo(host.children[i], ch, i));
-    }
-    function tickClock() { flapRender($('nowClock'), hhmm(new Date())); }
+    function tickClock() { $('nowClock').textContent = fmtClock(new Date()); }
 
     const REMARK = { NOT_STARTED: 'Scheduled', ACTIVE: 'On time', ON_BREAK: 'Delayed', COMPLETED: 'Departed', GO: 'Boarding', OFF: 'Cancelled' };
-    const REMARK_COLOR = { NOT_STARTED: '#B9B5AA', ACTIVE: '#43C083', ON_BREAK: '#FFD200', COMPLETED: '#7FAEEB', GO: '#43C083', OFF: '#FF8A84' };
 
     // ------------------------------------------------------------------
     // Init
@@ -384,9 +344,8 @@
         if (DEMO) document.body.classList.add('demo');
         const name = profile.full_name || profile.email;
         $('lblAdminName').innerText = name;
-        $('lblAdminInitial').innerText = (name.trim()[0] || '·').toUpperCase();
         $('adminApp').style.display = 'block';
-        $('todayLabel').innerText = new Date().toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' });
+        $('todayLabel').innerText = new Date().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) + ',';
 
         const today = getLocalDateKey();
         $('correctDate').value = today;
@@ -412,23 +371,22 @@
     // ------------------------------------------------------------------
     async function loadUsers() {
         const { data, error } = await sb.from('profiles').select('*').order('full_name');
-        if (error) { $('usersBody').innerHTML = '<tr><td colspan="4">Couldn\'t load people. Refresh to try again.</td></tr>'; return; }
+        if (error) { $('usersBody').innerHTML = '<li>Couldn\'t load people. Refresh to try again.</li>'; return; }
         allProfiles = data || [];
 
         $('correctUserSelect').innerHTML = allProfiles.map(p => `<option value="${p.id}">${escapeHtml(p.full_name || p.email)}</option>`).join('');
 
         const body = $('usersBody');
-        if (allProfiles.length === 0) { body.innerHTML = '<tr><td colspan="4">No one has signed up yet.</td></tr>'; return; }
+        if (allProfiles.length === 0) { body.innerHTML = '<li>No one has signed up yet.</li>'; return; }
         body.innerHTML = allProfiles.map(p => `
-            <tr>
-                <td>${escapeHtml(p.full_name || '—')}<span class="email">${escapeHtml(p.email || '')}</span></td>
-                <td><span class="tag ${p.role === 'admin' ? 'admin' : ''}">${p.role === 'admin' ? 'Admin' : 'Employee'}</span></td>
-                <td><span class="tag ${p.is_active ? 'on' : 'off'}">${p.is_active ? 'On' : 'Off'}</span></td>
-                <td><div class="row-actions">
-                    <button class="mini ${p.is_active ? 'danger' : ''}" onclick="toggleUserActive('${p.id}', ${!p.is_active})">${p.is_active ? 'Turn off' : 'Turn on'}</button>
+            <li>
+                <div class="who">${escapeHtml(p.full_name || p.email || 'No name')}<small>${escapeHtml(p.email || '')}</small></div>
+                ${p.role === 'admin' ? '<span class="st ON_BREAK">Admin</span>' : ''}${p.is_active ? '' : '<span class="st OFF">Turned off</span>'}
+                <div class="row-actions">
                     <button class="mini" onclick="toggleUserRole('${p.id}', '${p.role === 'admin' ? 'user' : 'admin'}')">${p.role === 'admin' ? 'Remove admin' : 'Make admin'}</button>
-                </div></td>
-            </tr>`).join('');
+                    <button class="mini ${p.is_active ? 'danger' : ''}" onclick="toggleUserActive('${p.id}', ${!p.is_active})">${p.is_active ? 'Turn off' : 'Turn on'}</button>
+                </div>
+            </li>`).join('');
         loadTeamStatus();
     }
 
@@ -449,7 +407,7 @@
     }
 
     // ------------------------------------------------------------------
-    // Sync agent health (board footer)
+    // Sync agent health (under the tear line)
     // ------------------------------------------------------------------
     const FAIL_REASON = { sso: 'SSO login, use manual times', login_failed: 'login failed', no_swipes: 'no swipes found' };
 
@@ -483,24 +441,24 @@
     }
 
     // ------------------------------------------------------------------
-    // Team departures board
+    // Team manifest
     // ------------------------------------------------------------------
     async function loadTeamStatus() {
         const todayKey = getLocalDateKey();
         const { data: logs, error } = await sb.from('tracker_logs').select('*').eq('date_tracked', todayKey);
         const body = $('teamBody');
-        if (error) { body._keys = ''; body.innerHTML = '<tr><td colspan="7" class="empty">Couldn\'t load today\'s times. This board retries every 15 seconds.</td></tr>'; return; }
-        if (!allProfiles.length) { body._keys = ''; body.innerHTML = '<tr><td colspan="7" class="empty">No one has signed up yet.</td></tr>'; return; }
+        if (error) { setHtml(body, '<tr class="msg"><td colspan="6" class="empty">Couldn\'t load today\'s times. Trying again every 15 seconds.</td></tr>'); return; }
+        if (!allProfiles.length) { setHtml(body, '<tr class="msg"><td colspan="6" class="empty">No one has signed up yet.</td></tr>'); return; }
 
         const logsByUser = Object.fromEntries((logs || []).map(l => [l.user_id, l]));
         const now = new Date();
 
-        // Work out each person's row first, then sort it like a departures board:
+        // Work out each person's row first, then sort it like a departures list:
         // people still at work by leave time, then not started, left, and turned off.
         const rows = allProfiles.map(p => {
             const log = logsByUser[p.id];
             const target = p.target_hours || 7;
-            let remark = 'NOT_STARTED', dep = null, aTxt = '', bTxt = '', sw = '—';
+            let remark = 'NOT_STARTED', dep = null, am = null, bm = null, sw = '';
             if (log) {
                 let a = parseFloat(log.accumulated_active_ms) || 0, b = parseFloat(log.accumulated_break_ms) || 0;
                 const anchor = log.is_manual_override ? log.last_state_change_time : log.last_scraped_at;
@@ -508,9 +466,7 @@
                     const dt = now.getTime() - new Date(anchor).getTime();
                     if (dt > 0) { if (log.current_state === 'ACTIVE') a += dt; else if (log.current_state === 'ON_BREAK') b += dt; }
                 }
-                const am = Math.max(0, Math.floor(a / 60000)), bm = Math.max(0, Math.floor(b / 60000));
-                aTxt = `${Math.floor(am / 60)}h ${String(am % 60).padStart(2, '0')}m`;
-                bTxt = `${bm}m`;
+                am = Math.max(0, Math.floor(a / 60000)); bm = Math.max(0, Math.floor(b / 60000));
                 remark = log.current_state in REMARK ? log.current_state : 'NOT_STARTED';
                 if (log.first_in_time) {
                     dep = log.current_state === 'COMPLETED' && log.last_state_change_time
@@ -520,49 +476,33 @@
                 }
                 const parts = [];
                 if (log.first_in_time) parts.push(`In <b>${fmtClock(log.first_in_time)}</b>`);
-                if (log.last_in_str && log.last_in_str !== '--:--') parts.push(`last in <b>${escapeHtml(log.last_in_str)}</b>`);
-                if (log.last_out_str && log.last_out_str !== '--:--') parts.push(`last out <b>${escapeHtml(log.last_out_str)}</b>`);
-                sw = parts.join(', ') || '—';
+                if (log.last_in_str && log.last_in_str !== '--:--') parts.push(`last in <b>${escapeHtml(fmtSwipe(log.last_in_str))}</b>`);
+                if (log.last_out_str && log.last_out_str !== '--:--') parts.push(`last out <b>${escapeHtml(fmtSwipe(log.last_out_str))}</b>`);
+                sw = parts.join(', ');
             }
             if (!p.is_active) remark = 'OFF';
             const group = { ACTIVE: 0, ON_BREAK: 0, GO: 0, NOT_STARTED: 1, COMPLETED: 2, OFF: 3 }[remark];
-            return { p, target, remark, dep, aTxt, bTxt, sw, group, failing: latestFailedUserIds.has(p.id) };
+            return { p, target, remark, dep, am, bm, sw, group, failing: latestFailedUserIds.has(p.id) };
         }).sort((x, y) => x.group - y.group || ((x.dep ? x.dep.getTime() : 0) - (y.dep ? y.dep.getTime() : 0)) || (x.p.full_name || '').localeCompare(y.p.full_name || ''));
 
-        // Build row skeletons only when the order of people changes, so the tiles
-        // flip just for values that changed between refreshes.
-        const keys = rows.map(r => r.p.id).join(',');
-        if (body._keys !== keys) {
-            body._keys = keys;
-            body.innerHTML = rows.map(r => `<tr data-id="${r.p.id}">
-                <td><span class="flaps" data-c="leave" role="img"></span></td>
-                <td><span class="flaps" data-c="name" role="img"></span><span class="cell-sub" data-c="id"></span></td>
-                <td><span class="flaps" data-c="st" role="img"></span></td>
-                <td><span class="flaps" data-c="a" role="img"></span></td>
-                <td><span class="flaps" data-c="b" role="img"></span></td>
-                <td><span class="swipe-text" data-c="sw"></span></td>
-                <td><span class="swipe-text" data-c="tg"></span></td>
-            </tr>`).join('');
-        }
+        const count = k => rows.filter(x => x.remark === k).length;
+        setHtml($('counts'), [['GO', 'Boarding'], ['ACTIVE', 'On time'], ['ON_BREAK', 'Delayed'], ['NOT_STARTED', 'Scheduled'], ['COMPLETED', 'Departed']]
+            .map(([k, label]) => `<div${k === 'GO' && count(k) ? ' class="hot"' : ''}><dt>${label}</dt><dd>${count(k)}</dd></div>`).join(''));
 
-        rows.forEach(r => {
-            const tr = body.querySelector(`tr[data-id="${r.p.id}"]`); if (!tr) return;
-            const c = k => tr.querySelector(`[data-c="${k}"]`);
-            flapRender(c('leave'), r.dep ? hhmm(r.dep) : '--:--', 5);
-            flapRender(c('name'), r.p.full_name || r.p.email, 16, 16);
-            const idEl = c('id');
-            const gid = (r.p.greythr_id || 'No greytHR ID').toUpperCase();
-            idEl.textContent = r.failing ? `${gid}, sync failing` : gid;
-            idEl.className = 'cell-sub' + (r.failing ? ' bad' : '');
-            const st = c('st');
-            st.style.setProperty('--fc', REMARK_COLOR[r.remark]);
-            st.classList.toggle('blink', r.remark === 'GO' && !REDUCED);
-            flapRender(st, REMARK[r.remark], 9);
-            flapRender(c('a'), r.aTxt, 7);
-            flapRender(c('b'), r.bTxt, 4);
-            c('sw').innerHTML = r.sw;
-            c('tg').innerHTML = `<b>${r.target}h</b>`;
-        });
+        setHtml(body, rows.map(x => {
+            const [t, ap] = x.dep ? fmtClock(x.dep).split(/\s+/) : ['--:--', ''];
+            const pct = x.am === null ? 0 : Math.min(100, x.am / (x.target * 60) * 100);
+            const gid = (x.p.greythr_id || 'No greytHR ID').toUpperCase();
+            const none = '<span class="sw">None yet</span>';
+            return `<tr>
+                <td data-l="${x.remark === 'COMPLETED' ? 'Left' : 'Leave'}"><span class="leave${x.dep && x.remark !== 'COMPLETED' ? '' : ' dim'}">${t}${ap ? `<small>${ap}</small>` : ''}</span></td>
+                <td class="c-name"><div class="who">${escapeHtml(x.p.full_name || x.p.email)}<small${x.failing ? ' class="bad"' : ''}>${escapeHtml(gid)}${x.failing ? ', sync failing' : ''}</small></div></td>
+                <td class="c-st"><span class="st ${x.remark}">${REMARK[x.remark]}</span></td>
+                <td data-l="Active"><span class="num">${x.am === null ? '0h 0m' : `${Math.floor(x.am / 60)}h ${x.am % 60}m`}</span> <span class="sw">of ${x.target}h</span><span class="meter${pct >= 100 ? ' met' : ''}"><i style="width:${pct.toFixed(0)}%"></i></span></td>
+                <td data-l="Layovers">${x.bm === null ? none : `<span class="num gold">${fmtMin(x.bm)}</span>`}</td>
+                <td class="c-sw" data-l="Swipes"><span class="sw">${x.sw || 'None yet'}</span></td>
+            </tr>`;
+        }).join(''));
     }
 
     // ------------------------------------------------------------------
@@ -632,7 +572,7 @@
     }
 
     // ------------------------------------------------------------------
-    // Team totals board
+    // Team totals
     // ------------------------------------------------------------------
     let summaryKind = null;
     function setSummaryRange(kind) {
@@ -657,13 +597,13 @@
 
         const from = $('summaryFrom').value, to = $('summaryTo').value;
         const body = $('summaryBody');
-        if (!from || !to) { body._keys = ''; body.innerHTML = '<tr><td colspan="6" class="empty">Pick a range to see totals.</td></tr>'; return; }
+        if (!from || !to) { setHtml(body, '<tr><td colspan="6" class="empty">Pick a range to see totals.</td></tr>'); return; }
         const short = { day: 'numeric', month: 'short' };
         $('summaryRangeLabel').innerText = `${new Date(from + 'T00:00:00').toLocaleDateString([], short)} to ${new Date(to + 'T00:00:00').toLocaleDateString([], short)}`;
 
         const { data: logs, error } = await sb.from('tracker_logs').select('*').gte('date_tracked', from).lte('date_tracked', to);
-        if (error) { body._keys = ''; body.innerHTML = '<tr><td colspan="6" class="empty">Couldn\'t load totals. Try again.</td></tr>'; return; }
-        if (!logs || logs.length === 0) { body._keys = ''; lastSummaryRows = []; body.innerHTML = '<tr><td colspan="6" class="empty">No days logged in that range.</td></tr>'; return; }
+        if (error) { setHtml(body, '<tr><td colspan="6" class="empty">Couldn\'t load totals. Try again.</td></tr>'); return; }
+        if (!logs || logs.length === 0) { lastSummaryRows = []; setHtml(body, '<tr><td colspan="6" class="empty">No days logged in that range.</td></tr>'); return; }
 
         const byUser = {};
         logs.forEach(l => {
@@ -688,30 +628,14 @@
             };
         }).sort((a, b) => a.name.localeCompare(b.name));
 
-        const keys = lastSummaryRows.map(r => r.id).join(',');
-        if (body._keys !== keys) {
-            body._keys = keys;
-            body.innerHTML = lastSummaryRows.map(r => `<tr data-id="${escapeHtml(r.id)}">
-                <td><span class="flaps" data-c="n" role="img"></span></td>
-                <td><span class="flaps" data-c="d" role="img"></span></td>
-                <td><span class="flaps" data-c="a" role="img"></span></td>
-                <td><span class="flaps" data-c="b" role="img"></span></td>
-                <td><span class="flaps" data-c="avg" role="img"></span></td>
-                <td><span class="flaps" data-c="vs" role="img"></span></td>
-            </tr>`).join('');
-        }
-        [...body.querySelectorAll('tr')].forEach((tr, i) => {
-            const r = lastSummaryRows[i], c = k => tr.querySelector(`[data-c="${k}"]`);
-            flapRender(c('n'), r.name, 16, 16);
-            flapRender(c('d'), String(r.days), 2);
-            flapRender(c('a'), `${r.totalActiveHrs.toFixed(1)}h`, 6);
-            const bh = Math.floor(r.totalBreakMin / 60), bmin = r.totalBreakMin % 60;
-            flapRender(c('b'), bh ? `${bh}h ${String(bmin).padStart(2, '0')}m` : `${bmin}m`, 7);
-            flapRender(c('avg'), `${r.avgActiveHrs.toFixed(1)}h`, 5);
-            const vs = c('vs');
-            vs.style.setProperty('--fc', r.vsTarget >= 0 ? '#43C083' : '#FF8A84');
-            flapRender(vs, `${r.vsTarget >= 0 ? '+' : '-'}${Math.abs(r.vsTarget).toFixed(1)}h`, 6);
-        });
+        setHtml(body, lastSummaryRows.map(x => `<tr>
+            <td><span class="who">${escapeHtml(x.name)}</span></td>
+            <td class="r" data-l="Days">${x.days}</td>
+            <td class="r num" data-l="Active">${x.totalActiveHrs.toFixed(1)}h</td>
+            <td class="r num gold" data-l="Layovers">${fmtMin(x.totalBreakMin)}</td>
+            <td class="r" data-l="Per day">${x.avgActiveHrs.toFixed(1)}h</td>
+            <td class="r num ${x.vsTarget >= 0 ? 'pos' : 'neg'}" data-l="Against target">${x.vsTarget >= 0 ? '+' : '−'}${Math.abs(x.vsTarget).toFixed(1)}h</td>
+        </tr>`).join(''));
     }
 
     function exportSummaryCsv() {
